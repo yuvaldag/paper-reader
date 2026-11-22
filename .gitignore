@@ -1,0 +1,8 @@
+# Your papers, notes and inbox stay private
+papers/
+inbox/
+# Which session watches which paper (local state)
+.watch/locks/
+.watch/mutex
+*.tmp
+.DS_Store
