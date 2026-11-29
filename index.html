@@ -84,6 +84,12 @@ textarea{width:100%;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;b
 .watchstat.off{color:var(--muted)}
 .watchline{margin:4px 0 12px;font-size:13.5px;color:var(--muted)}
 #watchStat{margin-right:10px;align-self:center}
+#paper .tblwrap{overflow-x:auto;margin:6px 0 4px}
+#paper table.ptbl{border-collapse:collapse;margin:0 auto;font-size:14px;line-height:1.35}
+#paper table.ptbl th,#paper table.ptbl td{padding:3px 10px;text-align:left;vertical-align:top;white-space:nowrap}
+#paper table.ptbl tr:first-child th{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+#paper table.ptbl tr.rule td{border-bottom:1px solid var(--line)}
+#paper table.ptbl tr:last-child td{border-bottom:1.5px solid var(--ink)}
 #paper .figimgs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 4px}
 #paper .figimgs img{max-width:100%;max-height:70vh;height:auto;background:#fff;border-radius:6px;padding:6px;box-shadow:0 0 0 1px var(--line)}
 .pcard{position:relative}
@@ -840,7 +846,13 @@ function buildDoc(full){
     const labels=[...inner.matchAll(/\\label\{([^}]*)\}/g)].map(x=>x[1]);
     const kind=/^table|wraptable|sidewaystable/.test(env)?'Table':/^algorithm/.test(env)?'Algorithm':'Figure';
     const graphics=[...inner.matchAll(/\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)\}/g)].map(x=>x[1].trim());
-    figs.push({kind,cap,labels,graphics}); return '\n\n\u0000F'+(figs.length-1)+'\u0000\n\n';
+    const tables=[...inner.matchAll(/\\begin\{(tabular\*?|tabularx|longtable|array)\}([\s\S]*?)\\end\{\1\}/g)].map(x=>parseTabular(x[2])).filter(x=>x.length);
+    figs.push({kind,cap,labels,graphics,tables}); return '\n\n\u0000F'+(figs.length-1)+'\u0000\n\n';
+  });
+  // a tabular outside any table environment (e.g. a notation table): shown as an unnumbered table
+  body=body.replace(/\\begin\{(tabular\*?|tabularx|longtable)\}([\s\S]*?)\\end\{\1\}/g,(m,env,inner)=>{
+    const rows=parseTabular(inner); if(!rows.length) return ' ';
+    figs.push({kind:'Table',cap:'',labels:[],graphics:[],tables:[rows],plain:true}); return '\n\n\u0000F'+(figs.length-1)+'\u0000\n\n';
   });
 
   // display math
@@ -933,9 +945,11 @@ function buildDoc(full){
       continue;
     }
     if((mm=/^\u0000F(\d+)\u0000$/.exec(chunk))){
-      const f=figs[+mm[1]]; const num=++figc[f.kind];
+      const f=figs[+mm[1]];
+      if(f.plain){ blocks.push({kind:'fig',figKind:'Table',num:'',plain:true,src:'',section,graphics:[],tables:f.tables}); continue; }
+      const num=++figc[f.kind];
       f.labels.forEach(l=>labels[l]=String(num));
-      blocks.push({kind:'fig',figKind:f.kind,num,src:f.cap,section,graphics:f.graphics||[]});
+      blocks.push({kind:'fig',figKind:f.kind,num,src:f.cap,section,graphics:f.graphics||[],tables:f.tables||[]});
       continue;
     }
     // paragraph
@@ -1059,6 +1073,31 @@ function loadSource(src,name){
   render(); setView('paper'); save(); window.scrollTo(0,0);
 }
 
+// A LaTeX tabular body -> rows of cells {src, span, head}. Rules (\hline, \midrule, …) mark the header row.
+function parseTabular(body){
+  body=body.replace(/^\s*(\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/,'')                       // column spec
+    .replace(/\\(hline|toprule|midrule|bottomrule|endhead|endfirsthead|endfoot|endlastfoot)\b/g,'\u0001')
+    .replace(/\\cline\{[^}]*\}|\\cmidrule(\([^)]*\))?\{[^}]*\}/g,'\u0001');
+  const raw=body.split(/\\\\(?:\s*\[[^\]]*\])?/), rows=[];
+  raw.forEach((r,k)=>{
+    const ruleAfter=/^\s*\u0001/.test(raw[k+1]||'');
+    const s=r.replace(/\u0001/g,'').trim(); if(!s) return;
+    const cells=s.split(/(?<!\\)&/).map(c=>{
+      c=c.trim(); let span=1, m;
+      if((m=/^\\multicolumn\{(\d+)\}\{[^}]*\}\{([\s\S]*)\}$/.exec(c))){ span=+m[1]; c=m[2].trim(); }
+      if((m=/^\\multirow\{[^}]*\}(?:\[[^\]]*\])?\{[^}]*\}\{([\s\S]*)\}$/.exec(c))) c=m[1].trim();
+      return {src:c, span};
+    });
+    rows.push({cells, rule:ruleAfter});
+  });
+  if(rows.length>1 && rows[0].rule) rows[0].head=true;
+  return rows;
+}
+function tableHtml(rows,C){
+  return '<div class="tblwrap"><table class="ptbl">'+rows.map(r=>'<tr'+(r.rule&&!r.head?' class="rule"':'')+'>'+r.cells.map(c=>{
+    const tag=r.head?'th':'td'; return '<'+tag+(c.span>1?' colspan="'+c.span+'"':'')+'>'+inlineToHtml(c.src,C)+'</'+tag+'>';
+  }).join('')+'</tr>').join('')+'</table></div>';
+}
 function render(){
   state.C=compilePatterns(state.db.variables);
   state.cites={}; state.allMath=[]; state.macros={...state.macros};
@@ -1078,7 +1117,8 @@ function render(){
       const n=b.nums.length ? '('+b.nums[0]+(b.nums.length>1?'–'+b.nums[b.nums.length-1]:'')+')' : '';
       return '<div class="eq"'+at+'><div class="eqm">'+renderMath(prepDisplay(b),true,C)+'</div><div class="eqn">'+n+'</div></div>';
     }
-    if(b.kind==='fig') return '<figure'+at+'><div class="ph" data-figph="'+i+'">['+b.figKind.toLowerCase()+' content not shown]</div><figcaption><b>'+b.figKind+' '+b.num+'.</b> '+inlineToHtml(b.src,C)+'</figcaption></figure>';
+    if(b.kind==='fig' && b.plain) return '<figure'+at+' class="plaintbl">'+b.tables.map(tb=>tableHtml(tb,C)).join('')+'</figure>';
+    if(b.kind==='fig') return '<figure'+at+'>'+(b.tables&&b.tables.length ? b.tables.map(tb=>tableHtml(tb,C)).join('') : '<div class="ph" data-figph="'+i+'">['+b.figKind.toLowerCase()+' content not shown]</div>')+'<figcaption><b>'+b.figKind+' '+b.num+'.</b> '+inlineToHtml(b.src,C)+'</figcaption></figure>';
     let body=inlineToHtml(b.src,C);
     if(b.thm) body='<b>'+b.thm.name+(b.thm.num?' '+b.thm.num:'')+'</b>'+(b.thm.opt?' ('+inlineToHtml(b.thm.opt,C)+')':'')+'<b>.</b> <i>'+body+'</i>';
     if(!body.replace(/&nbsp;|\s/g,'')) return '';
@@ -1906,7 +1946,7 @@ function refIndex(){
   state.blocks.forEach((b,i)=>{
     if(b.kind==='h' && b.num) ix.sec[b.num]=i;
     if(b.kind==='eq') b.nums.forEach(n=>ix.eq[String(n)]=i);
-    if(b.kind==='fig') ix.fig[b.figKind+' '+b.num]=i;
+    if(b.kind==='fig' && !b.plain) ix.fig[b.figKind+' '+b.num]=i;
     if(b.thm && b.thm.num) ix.thm[b.thm.name+' '+b.thm.num]=i;
   });
   return state.refIdx=ix;
