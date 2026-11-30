@@ -170,7 +170,7 @@ Instructions for every section (and for answering questions):
 
 > You are helping a researcher study the paper given below in depth.
 > Write in Markdown. Use $...$ for inline math and $$...$$ for display math, and use the same notation as the paper.
-> Be precise and concrete; refer to the paper's sections, equations and figures where relevant.
+> Be precise and concrete; refer to the paper's sections, equations and figures where relevant. Name them exactly as the paper numbers them, e.g. "Theorem 2", "Proposition 1", "Section 3.1", "Eq. (4)", "Figure 2", "Appendix B": the app turns these into links to the paper.
 > Keep it easy to read: short sentences, one idea per sentence, intuition before formalism, and define every symbol and technical term the first time it appears. Prefer short bullets to long dense paragraphs.
 > Whenever a section or subsection has subsections, open it with a short paragraph of flowing prose (not a list) that tells the story of its parts: what each covers and how they lead from one to the next, so the reader knows what is inside before opening them. Give subsections short, descriptive headings, and avoid deep nesting (at most 3 levels below the section).
 > When you mention other work, give authors, year and title, plus a link if you know a reliable one. If you used web search, cite the URLs. Never invent references — if you are unsure a work exists, leave it out.
@@ -180,7 +180,7 @@ Enabled sections, in this order:
 ### Background Material → `guide/background.md`
 
 > Write the background a reader needs before reading this paper, as a short text that reads like a good textbook introduction, not a reference manual. A reader who reads only the top-level text, without opening any subsection, should understand the setting and the key ideas the paper builds on.
-> Background means what existed before this paper: the model or setting, the standard concepts, and the known results and tools it relies on. Do not explain the paper's own results, proofs or experiments (other sections cover them); at most say in one sentence how the paper uses an idea.
+> Background means what existed before this paper: the model or setting, the standard concepts, and the known results and tools it relies on. Do not explain the paper's own results, proofs or experiments (other sections cover them); at most say in one sentence how the paper uses an idea, and then name where it does so ("Proposition 1 builds on this", "used in Section 4", "Eq. (5)") so the reader can jump there.
 > Start (no heading) with one or two short paragraphs, at most about 150 words in all, that tell the story in plain words: the setting and the few ideas the paper relies on, and how they fit together. No formulas and no citations here.
 > Then 3 to 5 "##" sections, one per main idea, in the order a reader needs them. Include only what this paper actually relies on; leave out generic tools (standard statistics, numerical methods, basic probability) unless a main result hinges on them.
 > Each "##" section opens with one paragraph of plain prose (about 4-7 sentences) that explains the idea and why this paper needs it, complete on its own. After it, add "###" subsections only for material a reader may want to look up: the precise definition or formula in the paper's notation, or the key known results with citations. At most 2 subsections per section, each a few short paragraphs, and no deeper headings.
