@@ -1730,9 +1730,12 @@ Whenever a section or subsection has subsections, open it with a short paragraph
 When you mention other work, give authors, year and title, plus a link if you know a reliable one. If you used web search, cite the URLs. Never invent references — if you are unsure a work exists, leave it out.`,
   sections:[
     {id:'background',title:'Background Material',enabled:true,kind:'doc',flatten:false,prompt:
-`Write all the background material a reader needs to fully understand this paper. Draw on the paper's own background/preliminaries, your own knowledge, and the web if you can browse.
-Organize it by topic into subsections, and split a subsection further whenever a topic has distinct parts — as many levels as useful. Go from foundations to the specific ideas this paper builds on.
-For each concept: the intuition, then the precise definition or formula, then how this paper uses it.`},
+`Write the background a reader needs before reading this paper, as a short text that reads like a good textbook introduction, not a reference manual. A reader who reads only the top-level text, without opening any subsection, should understand the setting and the key ideas the paper builds on.
+Background means what existed before this paper: the model or setting, the standard concepts, and the known results and tools it relies on. Do not explain the paper's own results, proofs or experiments (other sections cover them); at most say in one sentence how the paper uses an idea.
+Start (no heading) with one or two short paragraphs, at most about 150 words in all, that tell the story in plain words: the setting and the few ideas the paper relies on, and how they fit together. No formulas and no citations here.
+Then 3 to 5 "##" sections, one per main idea, in the order a reader needs them. Include only what this paper actually relies on; leave out generic tools (standard statistics, numerical methods, basic probability) unless a main result hinges on them.
+Each "##" section opens with one paragraph of plain prose (about 4-7 sentences) that explains the idea and why this paper needs it, complete on its own. After it, add "###" subsections only for material a reader may want to look up: the precise definition or formula in the paper's notation, or the key known results with citations. At most 2 subsections per section, each a few short paragraphs, and no deeper headings.
+Write connected prose, not label-led bullets such as "Intuition:", "Definition:", "In this paper:" (here this overrides the general preference for bullets). Use a bullet list only for a genuine list of parallel items. Keep the whole section under about 1500 words.`},
     {id:'contributions',title:'Main Contributions',enabled:true,kind:'doc',flatten:false,prompt:
 `Write this for a reader who knows the general field but not this paper's niche. Plain words first; the full technical precision goes in a separate part the reader can open when they want it.
 Start (no heading) with an overview of 3-5 short sentences: what problem the paper tackles, what was missing before, and what the paper achieves. No formulas, no theorem numbers, no niche jargon.
