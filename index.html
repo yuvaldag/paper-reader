@@ -255,7 +255,7 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
 .dabout{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .dabout a{color:var(--accent);cursor:pointer}
 .hl-flash{animation:bflash 1.6s ease-out}
-#backGuide,#backPaper{position:fixed;left:16px;bottom:16px;z-index:40;box-shadow:var(--shadow)}
+#backGuide,#backPaper,#backProof{position:fixed;left:16px;bottom:16px;z-index:40;box-shadow:var(--shadow)}
 #libView{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 .pcard{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
 .pcard:hover{border-color:var(--accent)}
@@ -281,6 +281,49 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
   #panel .close{display:block}
   body.sheet #reader{padding-bottom:56vh}
 }
+#proofView{font-size:15px}
+.pfh{margin:2px 0 4px;font-size:21px}
+.pfbtn{font:600 12px/1.5 system-ui,-apple-system,sans-serif;font-style:normal;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;padding:0 9px;margin-left:8px;cursor:pointer;vertical-align:1px;white-space:nowrap}
+.pfbtn:hover{background:var(--hover)}
+.pfbtn.new{border-color:var(--line);color:var(--muted);opacity:0;transition:opacity .15s}
+#paper p:hover>.pfbtn.new,.pfbtn.new:focus{opacity:1}
+.pfcrumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:4px 0 10px;font-size:14px}
+.pfov{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 16px;margin-bottom:10px}
+.pftools{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 8px;font-size:13.5px}
+.dagwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px}
+#reader.pfwide{grid-template-columns:minmax(0,1fr)!important}
+#reader.pfwide #panel{display:none!important}
+.dag{position:relative;margin:0 auto}
+.dsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.dsvg marker path{fill:var(--muted)}
+.dedge{fill:none;stroke:var(--muted);stroke-width:1.4;opacity:.65;transition:opacity .15s}
+.dedge.hot{stroke:var(--accent);stroke-width:2.4;opacity:1}
+.dag.focus .dedge:not(.hot){opacity:.18}
+.dedge.hubedge:not(.hot){opacity:0}
+.dhub{margin-top:4px;font:600 11px/1.4 system-ui,-apple-system,sans-serif;color:var(--muted)}
+.dnode{--k:var(--muted);position:absolute;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--k);border-radius:8px;padding:5px 9px 7px;font-size:13px;line-height:1.4;cursor:pointer;box-shadow:var(--shadow);transition:opacity .15s}
+.dnode:hover{border-color:var(--accent);border-top-color:var(--k)}
+.dnode.sel{outline:2px solid var(--accent);outline-offset:1px}
+.dag.focus .dnode:not(.near){opacity:.4}
+.dnode .dk,.pfdetail .dk{display:flex;justify-content:space-between;align-items:center;font:700 10.5px/1.6 system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--k)}
+.dnode .dt{font-weight:650;margin:1px 0 3px;font-size:13.5px}
+.dnode .dx,.dnode .dx p,.dnode .dx li{font-size:13.5px;line-height:1.42}
+.dnode .dx p{margin:0 0 3px}
+.dnode .dx{max-height:7.2em;overflow:hidden}
+.dnode .dx.clip{-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent);mask-image:linear-gradient(to bottom,#000 62%,transparent)}
+.dnode .dx .katex{font-size:1em}
+.dnode .dx .katex-display{margin:4px 0;overflow-x:auto;overflow-y:hidden}
+.dexp{font:600 11px/1.5 system-ui,-apple-system,sans-serif;text-transform:none;letter-spacing:0;border:1px solid var(--accent);color:var(--accent);background:var(--paper);border-radius:999px;padding:0 7px;cursor:pointer}
+.dexp:hover{background:var(--hover)}
+.k-goal{--k:var(--accent)} .k-step{--k:#7a55c7} .k-lemma{--k:#1f8a64} .k-known{--k:#b8691b} .k-assumption{--k:#7d786e} .k-definition{--k:#2b88ad}
+.dnode.k-goal{background:var(--hover)}
+.pfdetail{--k:var(--muted);margin-top:12px;border:1px solid var(--line);border-top:4px solid var(--k);border-radius:10px;background:var(--paper);padding:10px 18px 12px}
+.pfdetail h3{margin:2px 0 6px}
+.pfdetail h4{margin:12px 0 2px;font:700 12px/1.5 system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pfdetail ul{margin:4px 0;padding-left:20px}
+.pfask{margin-top:12px}
+.pfask summary{cursor:pointer;color:var(--accent);font-size:14px}
+.pfask textarea{width:100%;box-sizing:border-box;margin-top:6px;font:14px/1.45 system-ui,-apple-system,sans-serif}
 </style>
 </head>
 <body>
@@ -288,7 +331,7 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
   <span class="brand">∑ Paper Symbol Reader</span>
   <button class="btn hidden" id="bLib">← Library</button>
   <span id="watchStat" class="watchstat hidden"></span>
-  <span class="tabs hidden" id="tabs"><button id="tabPaper" class="act">Paper</button><button id="tabGuide">Study guide</button><button id="tabPdf" class="hidden">PDF</button></span>
+  <span class="tabs hidden" id="tabs"><button id="tabPaper" class="act">Paper</button><button id="tabGuide">Study guide</button><button id="tabProof" class="hidden">Proofs</button><button id="tabPdf" class="hidden">PDF</button></span>
   <button class="btn hidden" id="bSymbols">Symbols</button>
   <button class="btn hidden" id="bPrompt">AI prompt</button>
   <button class="btn hidden" id="bResult">Paste AI result</button>
@@ -356,6 +399,7 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
 
 <button class="btn primary hidden" id="backGuide">← Back to study guide</button>
 <button class="btn primary hidden" id="backPaper">← Back to the paper</button>
+<button class="btn primary hidden" id="backProof">← Back to the proof analysis</button>
 <main id="reader" class="hidden">
   <div id="paperWrap">
     <div class="banner hidden" id="banner">
@@ -382,6 +426,10 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
         <div id="settingsBody"></div>
       </details>
       <div id="gdoc"></div>
+    </section>
+    <section id="proofView" class="hidden">
+      <div class="gbar"><span class="ttl">Proof analyses</span><select id="pfSel" class="hidden"></select></div>
+      <div id="pfBody"></div>
     </section>
     <section id="pdfView" class="hidden">
       <p class="hint" style="margin:0 0 8px">The original PDF, for figures and layout. <a id="pdfOpen" target="_blank" rel="noopener">Open in a new tab</a></p>
@@ -424,6 +472,20 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
   <div class="row">
     <button class="btn primary" id="askSave">Save question</button>
     <span class="hint" id="askHint" style="margin:0"></span>
+    <span style="flex:1"></span>
+    <button class="btn" data-close>Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="dlgProof">
+  <h3 style="margin:0 0 6px">🧩 Analyze the proof</h3>
+  <p class="hint" id="pfWhere" style="margin:0 0 6px"></p>
+  <div class="dq" id="pfQuote"></div>
+  <p style="margin:10px 0 4px"><b>Anything to focus on?</b> <span class="hint">(optional)</span></p>
+  <textarea id="pfNote" rows="3" placeholder="e.g. I don't see where the sqrt(k) comes from" style="font:15px/1.45 system-ui,-apple-system,sans-serif"></textarea>
+  <div class="row">
+    <button class="btn primary" id="pfSave">Request the analysis</button>
+    <span class="hint" id="pfHint" style="margin:0"></span>
     <span style="flex:1"></span>
     <button class="btn" data-close>Cancel</button>
   </div>
@@ -864,10 +926,20 @@ function buildDoc(full){
   body=body.replace(/\$\$([\s\S]*?)\$\$/g,(m,inner)=>pushMath('displaymath',true,inner));
 
   // theorem-like environments
-  const thms=[];
-  const THM='theorem|lemma|proposition|corollary|definition|remark|assumption|example|claim|conjecture|fact|observation|problem|hypothesis';
-  body=body.replace(new RegExp('\\\\begin\\{('+THM+')\\*?\\}\\s*(\\[[^\\]]*\\])?','gi'),(m,name,opt)=>{
-    thms.push({name:name[0].toUpperCase()+name.slice(1).toLowerCase(),opt:opt?opt.slice(1,-1):'',star:/\*\}/.test(m)});
+  // Numbered as the paper declares them: \newtheorem{env}{Title}[section] numbers within sections,
+  // \newtheorem{env}[other]{Title} shares other's counter, \newtheorem*{env}{Title} is unnumbered.
+  const thms=[], thmDecl={};
+  for(const m of full.matchAll(/\\newtheorem(\*?)\s*\{([^}]+)\}\s*(?:\[([^\]]+)\])?\s*\{([^}]*)\}\s*(?:\[([^\]]+)\])?/g)){
+    const [,star,env,shared,title,within]=m, d={title:title.replace(/\\[a-zA-Z]+\s*|[{}]/g,'').trim()||env, star:!!star, counter:env, within:within||null};
+    if(shared){ const o=thmDecl[shared]; d.counter=o?o.counter:shared; d.within=o?o.within:null; }
+    thmDecl[env.trim()]=d;
+  }
+  const thmEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const THM=['theorem','lemma','proposition','corollary','definition','remark','assumption','example','claim','conjecture','fact','observation','problem','hypothesis',...Object.keys(thmDecl)].map(thmEsc).join('|');
+  body=body.replace(new RegExp('\\\\begin\\{('+THM+')(\\*?)\\}\\s*(\\[[^\\]]*\\])?','gi'),(m,name,st,opt)=>{
+    const d=thmDecl[name]||thmDecl[name.toLowerCase()];
+    thms.push({name:d?d.title:name[0].toUpperCase()+name.slice(1).toLowerCase(),opt:opt?opt.slice(1,-1):'',star:!!st||!!(d&&d.star),
+      counter:d?d.counter:'\u0001all', within:d?d.within:null});
     return '\n\n\u0000T'+(thms.length-1)+'\u0000 ';
   });
   body=body.replace(new RegExp('\\\\end\\{('+THM+')\\*?\\}','gi'),'\n\n');
@@ -911,7 +983,8 @@ function buildDoc(full){
   // split into blocks & number things
   const labels={}, blocks=[];
   if(titleSrc) blocks.push({kind:'title',src:titleSrc,section:''});
-  let sec=[0,0,0], appendix=false, eqn=0, thmn=0, lastNum='', section='';
+  let sec=[0,0,0], appendix=false, eqn=0, lastNum='', section='';
+  const thmc={}, secLabel=l=>sec.slice(0,l).map((x,j)=> j===0&&appendix ? String.fromCharCode(64+x) : x).join('.');
   const figc={Figure:0,Table:0,Algorithm:0};
   for(let chunk of body.split(/\n[ \t]*\n/)){
     chunk=chunk.trim(); if(!chunk) continue;
@@ -923,6 +996,7 @@ function buildDoc(full){
       if(!h.star && h.level<=3){
         sec[h.level-1]++; for(let j=h.level;j<3;j++) sec[j]=0;
         num=sec.slice(0,h.level).map((x,j)=> j===0&&appendix ? String.fromCharCode(64+x) : x).join('.');
+        thms.forEach(t=>{ if(t.within==='section'&&h.level===1 || t.within==='subsection'&&h.level<=2) thmc[t.counter]=0; });
       }
       h.labels.forEach(l=>labels[l]=num); if(num) lastNum=num;
       section=(num?num+' ':'')+h.title.replace(/\$[^$]*\$/g,'…').replace(/\\[a-zA-Z]+|[{}]/g,'').trim();
@@ -956,7 +1030,11 @@ function buildDoc(full){
     let thm=null;
     if((mm=/^\u0000T(\d+)\u0000\s*/.exec(chunk))){
       thm=thms[+mm[1]]; chunk=chunk.slice(mm[0].length);
-      if(!thm.star){ thm.num=++thmn; lastNum=String(thmn); }
+      if(!thm.star){
+        const c=thm.counter; thmc[c]=(thmc[c]||0)+1;
+        const pre= thm.within==='section' ? secLabel(1) : thm.within==='subsection' ? secLabel(2) : '';
+        thm.num= pre ? pre+'.'+thmc[c] : thmc[c]; lastNum=String(thm.num);
+      }
     }
     let li=false;
     if(chunk[0]==='\u0006'){ li=true; chunk=chunk.slice(1); }
@@ -1064,7 +1142,7 @@ function loadSource(src,name){
   state.db={variables:[]}; state.sel=-1; state.cur=-1; state.auto=false;
   state.guide={content:{},discussions:[],edits:[]}; state.draftQ=''; state.guideShown=false;
   if(state.paperKey!==name){ state.paperClosed=new Set(); state.paperKey=name; }
-  $('#tabPdf').classList.add('hidden');
+  $('#tabPdf').classList.add('hidden'); $('#tabProof').classList.add('hidden');
   $('#start').classList.add('hidden'); $('#reader').classList.remove('hidden');
   ['#tabs','#bSymbols','#bPrompt','#bResult','#bExport','#bNew'].forEach(s=>$(s).classList.remove('hidden'));
   const lib=state.mode==='lib';
@@ -1130,6 +1208,7 @@ function render(){
   placePaperDiscLinks();
   placeTldrs();
   placeFigures();
+  placeProofLinks();
   updateBanner();
   if(state.sel>=state.db.variables.length) state.sel=-1;
   paint(); renderPanel();
@@ -1267,6 +1346,7 @@ function ensurePaper(){
   if(state.view==='paper') return false;
   const from=state.view; setView('paper',true);
   if(from==='guide') $('#backGuide').classList.remove('hidden');
+  if(from==='proof') $('#backProof').classList.remove('hidden');
   return true;
 }
 function gotoOcc(n,scroll=true){
@@ -1973,7 +2053,7 @@ function autoLinkRefs(html){ // html is escaped text (no tags yet)
     .replace(/\b(Figures?|Figs?\.)\s?(\d+)\b/g,(m,w,n)=>a(ix.fig['Figure '+n],m))
     .replace(/\b(Tables?)\s(\d+)\b/g,(m,w,n)=>a(ix.fig['Table '+n],m))
     .replace(/\b(Algorithm)\s(\d+)\b/g,(m,w,n)=>a(ix.fig['Algorithm '+n],m))
-    .replace(/\b(Theorem|Lemma|Proposition|Corollary|Definition|Assumption|Remark|Example|Claim|Conjecture|Thm\.|Lem\.|Prop\.|Cor\.|Def\.)\s?(\d+)\b/g,(m,w,n)=>a(ix.thm[(THM_ABBR[w]||w)+' '+n],m));
+    .replace(/\b(Theorem|Lemma|Proposition|Corollary|Definition|Assumption|Remark|Example|Claim|Conjecture|Fact|Thm\.|Lem\.|Prop\.|Cor\.|Def\.)\s?((?:[A-Z]\.)?\d+(?:\.\d+)*)\b/g,(m,w,n)=>a(ix.thm[(THM_ABBR[w]||w)+' '+n],m));
 }
 function srcChip(q){
   const i=findQuote(q);
@@ -2009,8 +2089,9 @@ function highlightQuote(blockEl,q){
   }catch(e){ return false; }
 }
 function jumpToPaper(i,q){
+  const from=state.view;
   setView('paper',true);
-  $('#backGuide').classList.remove('hidden');
+  $(from==='proof'?'#backProof':'#backGuide').classList.remove('hidden');
   requestAnimationFrame(()=>{
     const el=paperEl.querySelector('[data-b="'+i+'"]');
     if(el) openAround(el);
@@ -2020,7 +2101,7 @@ function jumpToPaper(i,q){
 }
 document.addEventListener('click',e=>{
   const j=e.target.closest('[data-jump]'); if(!j) return;
-  if(!j.closest('#gdoc')) return;
+  if(!j.closest('#gdoc') && !j.closest('#proofView')) return;
   e.preventDefault(); e.stopPropagation(); jumpToPaper(+j.dataset.jump,j.dataset.q);
 },true);
 
@@ -2663,15 +2744,17 @@ $('#gMd').onclick=()=>{
 };
 $('#backGuide').onclick=()=>setView('guide');   // setView returns to the remembered position
 $('#backPaper').onclick=()=>setView('paper');
+$('#backProof').onclick=()=>setView('proof');
 function setView(v,jump){   // jump: the caller scrolls to a specific spot itself, so don't restore the old position
   const prev=state.view, same=prev===v;
   state.scrollPos=state.scrollPos||{};
   if(prev && !same && !$('#reader').classList.contains('hidden')) state.scrollPos[prev]=window.scrollY;   // remember where you were
   state.view=v;
-  $('#backGuide').classList.add('hidden'); $('#backPaper').classList.add('hidden');
-  $('#tabPaper').classList.toggle('act',v==='paper'); $('#tabGuide').classList.toggle('act',v==='guide'); $('#tabPdf').classList.toggle('act',v==='pdf');
-  $('#paper').classList.toggle('hidden',v!=='paper'); $('#guide').classList.toggle('hidden',v!=='guide'); $('#pdfView').classList.toggle('hidden',v!=='pdf');
+  $('#backGuide').classList.add('hidden'); $('#backPaper').classList.add('hidden'); $('#backProof').classList.add('hidden');
+  $('#tabPaper').classList.toggle('act',v==='paper'); $('#tabGuide').classList.toggle('act',v==='guide'); $('#tabPdf').classList.toggle('act',v==='pdf'); $('#tabProof').classList.toggle('act',v==='proof');
+  $('#paper').classList.toggle('hidden',v!=='paper'); $('#guide').classList.toggle('hidden',v!=='guide'); $('#pdfView').classList.toggle('hidden',v!=='pdf'); $('#proofView').classList.toggle('hidden',v!=='proof'); $('#reader').classList.toggle('pfwide',v==='proof');
   if(v==='pdf') $('#banner').classList.add('hidden');
+  else if(v==='proof'){ $('#banner').classList.add('hidden'); renderProofView(); }
   else if(v==='guide'){
     $('#banner').classList.add('hidden');
     if(!state.guideShown){ state.guideShown=true; $('#settingsBox').open=!Object.keys(state.guide.content).length && !state.guide.discussions.length; }
@@ -2683,6 +2766,275 @@ function setView(v,jump){   // jump: the caller scrolls to a specific spot itsel
     window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y));
   }
 }
+
+/* =========================================================================
+   Proof analyses: papers/<slug>/proofs/<id>.json. Claude splits a proof into logical steps;
+   the app draws them as a DAG (ingredients above, the statement they prove below).
+   A step can have its own graph ("expand"), opened by clicking ⊕.
+   ========================================================================= */
+const PF_KINDS={goal:'Goal',step:'Step',lemma:'Lemma',known:'Known result',assumption:'Assumption',definition:'Definition'};
+const PF_THM=/^(Theorem|Lemma|Proposition|Corollary|Claim)$/;
+state.proofs=[]; state.pf={id:null,path:[],sel:null};
+function pfParse(text,file){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {id:file.replace(/\.json$/,''),file,bad:e.message,status:'done',graphs:{},requests:[]}; }
+  if(!j || typeof j!=='object') j={};
+  j.file=file; j.id=file.replace(/\.json$/,''); j.graphs=j.graphs&&typeof j.graphs==='object'?j.graphs:{};
+  j.requests=Array.isArray(j.requests)?j.requests:[];
+  if(!j.root || !j.graphs[j.root]) j.root=Object.keys(j.graphs)[0]||'';
+  return j;
+}
+const pfOpenReqs=p=>p.requests.filter(r=>r && !String(r.done||'').trim());
+const pfPending=p=>p.status!=='done' || pfOpenReqs(p).length>0;
+const pfCur=()=>state.proofs.find(p=>p.id===state.pf.id);
+const pfMd=s=>renderMd(String(s||''),4,'pf');
+const pfInline=s=>pfMd(s).replace(/^\s*<p>([\s\S]*)<\/p>\s*$/,'$1');
+function pfBlockOf(p){   // the paper paragraph holding the analysed statement
+  if(p._blkFor===state.blocks) return p._blk;
+  let i=-1;
+  if(state.blocks && state.blocks.length){
+    if(p.quote) i=findQuote(p.quote);
+    if(i<0 && p.target){ const t=refIndex().thm[p.target]; if(t!==undefined) i=t; }
+  }
+  p._blkFor=state.blocks; return p._blk=i;
+}
+function placeProofLinks(){
+  if(!paperEl) return;
+  paperEl.querySelectorAll('.pfbtn').forEach(x=>x.remove());
+  if(!state.paperSlug || !state.blocks) return;   // needs the library folder, to save requests
+  const byBlock={};
+  state.proofs.forEach(p=>{ const i=pfBlockOf(p); if(i>=0 && !byBlock[i]) byBlock[i]=p; });
+  state.blocks.forEach((b,i)=>{
+    const p=byBlock[i];
+    if(!p && !(b.thm && PF_THM.test(b.thm.name))) return;
+    const el=paperEl.querySelector('p[data-b="'+i+'"]'); if(!el) return;
+    const lab= !p ? '🧩 Analyze the proof' : p.status!=='done' ? '🧩 Proof analysis requested' : '🧩 Proof analysis';
+    el.insertAdjacentHTML('beforeend','<button class="pfbtn'+(p?'':' new')+'" data-pf="'+i+'"'+(p?' data-pfid="'+esc(p.id)+'"':'')+' title="'+(p?'Open the proof analysis':'Ask Claude to split this proof into logical steps, shown as a graph')+'">'+lab+'</button>');
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.pfbtn'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if(b.dataset.pfid) openProof(b.dataset.pfid); else openProofRequest(+b.dataset.pf);
+},true);
+function openProof(id){
+  const from=state.view;
+  if(state.pf.id!==id) state.pf={id,path:[],sel:null};
+  setView('proof');
+  if(from==='paper') $('#backPaper').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function openProofRequest(i){
+  const b=state.blocks[i]; state.pfReq=i;
+  $('#pfWhere').textContent='Claude will split the proof of '+blockShortLabel(i)+(b.thm&&b.thm.opt?' ('+b.thm.opt+')':'')+' into logical steps and draw them as a graph, each step in plain words and formally.';
+  const el=paperEl.querySelector('p[data-b="'+i+'"]');
+  const t=el ? [...el.childNodes].filter(n=>!(n.classList&&n.classList.contains('pfbtn'))).map(n=>n.textContent).join('').trim() : '';
+  $('#pfQuote').textContent=t.length>420?t.slice(0,420)+'…':t;
+  $('#pfNote').value=''; $('#pfHint').textContent='';
+  $('#dlgProof').showModal(); $('#pfNote').focus();
+}
+function pfQuoteOf(src){   // the statement's first words, copied from the LaTeX (the app finds it with loose matching)
+  let s=String(src).replace(/\\label\{[^}]*\}/g,' ').replace(/\s+/g,' ').trim(); if(s.length<=140) return s;
+  s=s.slice(0,140); return s.slice(0,Math.max(60,s.lastIndexOf(' ')));
+}
+async function pfWrite(file,obj){
+  const clean={...obj}; delete clean.file; delete clean._blk; delete clean._blkFor; delete clean.bad;
+  await FS.write(state.root,'papers/'+state.paperSlug+'/proofs/'+file,JSON.stringify(clean,null,2)+'\n');
+}
+$('#pfSave').onclick=async()=>{
+  const i=state.pfReq, b=state.blocks[i]; if(!b) return;
+  const label=blockShortLabel(i);
+  const base=(label+' '+((b.thm&&b.thm.opt)||'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'proof';
+  let id=base, k=2; while(state.proofs.some(p=>p.id===id)) id=base+'-'+(k++);
+  const obj={target:label, quote:pfQuoteOf(b.src), title:'', asked:nowStamp(), status:'requested', note:$('#pfNote').value.trim(), requests:[], root:'', graphs:{}};
+  try{ await pfWrite(id+'.json',obj); }
+  catch(err){ $('#pfHint').textContent='Could not save: '+err.message; return; }
+  state.proofs.push(pfParse(JSON.stringify(obj),id+'.json'));
+  $('#dlgProof').close(); placeProofLinks(); openProof(id);
+};
+async function pfAddRequest(text,node){
+  const p=pfCur(); if(!p || !text.trim()) return;
+  const path='papers/'+state.paperSlug+'/proofs/'+p.file;
+  let j; try{ const cur=await FS.read(state.root,path); j=cur?JSON.parse(cur.text):{}; }catch(e){ alert('The analysis file could not be read: '+e.message); return; }
+  j.requests=Array.isArray(j.requests)?j.requests:[];
+  j.requests.push({asked:nowStamp(), node:node||'', text:text.trim(), done:''});
+  await pfWrite(p.file,j);
+  const k=state.proofs.indexOf(p); state.proofs[k]=pfParse(JSON.stringify(j),p.file);
+  renderProofView();
+}
+function renderProofView(){
+  const el=$('#pfBody'); if(!el) return;
+  const P=state.proofs, sel=$('#pfSel');
+  sel.innerHTML=P.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.target||p.id)+(p.title?' — '+p.title:'')+(pfPending(p)?' (pending)':''))+'</option>').join('');
+  sel.classList.toggle('hidden',P.length<2);
+  if(!P.length){
+    el.innerHTML='<div class="card">No proof analyses yet. In the <b>Paper</b> tab, point at a theorem or lemma and click <b>🧩 Analyze the proof</b>. Claude splits its proof into logical steps and shows them here as a graph: each step in plain words and formally, with how the steps combine.</div>';
+    return;
+  }
+  let p=pfCur(); if(!p){ p=P[0]; state.pf={id:p.id,path:[],sel:null}; }
+  sel.value=p.id;
+  let h='<h2 class="pfh">'+esc(p.target||p.id)+(p.title?': '+pfInline(p.title):'')+'</h2>';
+  const bi=pfBlockOf(p);
+  if(bi>=0) h+='<p class="hint" style="margin:0 0 10px"><a href="#" class="xref" data-jump="'+bi+'">Show the statement in the paper</a></p>';
+  if(p.bad) h+='<div class="card"><b>This analysis file could not be read</b> ('+esc(p.bad)+'). Ask Claude to fix <code>proofs/'+esc(p.file)+'</code>.</div>';
+  if(p.status!=='done')
+    h+='<div class="card"><b>⏳ Analysis requested</b>'+(p.asked?' ('+esc(p.asked)+')':'')+'.'+(p.note?'<div class="dq">'+esc(p.note)+'</div>':' ')+
+      (state.watching?'Claude is watching this paper and will write it shortly.':'In Claude Code, say:'+cmdHtml('analyze the proof of '+(p.target||p.id)+' in '+state.paperSlug))+'</div>';
+  const open=pfOpenReqs(p);
+  if(open.length)
+    h+='<div class="card"><b>✏️ '+open.length+' change request'+(open.length>1?'s':'')+' pending.</b> '+(state.watching?'Claude is watching and will apply '+(open.length>1?'them':'it')+' shortly.':'In Claude Code, say:'+cmdHtml('apply my proof-analysis requests'))+
+      '<ul>'+open.map(r=>'<li>'+(r.node?'<i>'+esc(r.node)+'</i>: ':'')+esc(r.text)+'</li>').join('')+'</ul></div>';
+  let gid='';
+  if(p.root){
+    let path=(state.pf.path||[]).filter(g=>p.graphs[g]);
+    if(!path.length || path[0]!==p.root) path=[p.root];
+    state.pf.path=path; gid=path[path.length-1];
+    const g=p.graphs[gid];
+    h+='<div class="pfcrumbs">'+path.map((x,k)=>{ const t=pfInline(p.graphs[x].title||(k?x:'The whole proof'));
+      return k<path.length-1 ? '<button class="linkbtn" data-pfcrumb="'+k+'">'+t+'</button><span class="hint">›</span>' : '<b>'+t+'</b>'; }).join('')+'</div>';
+    if(g.overview) h+='<div class="pfov md">'+pfMd(g.overview)+'</div>';
+    h+='<div class="pftools"><label class="ck"><input type="checkbox" id="pfFormal"'+(state.pfFormal?' checked':'')+'> Show the formal statements in the boxes</label>'+
+      '<span class="hint" style="margin:0">Arrows go from an ingredient to the claim it is used for. Click a box for details; <b>⊕</b> opens the proof of that step as its own graph.</span></div>'+
+      '<div class="dagwrap"><div class="dag" id="pfDag"></div></div><div id="pfDetail"></div>';
+  }
+  h+='<details class="card pfask" id="pfAskBox"><summary>✏️ Ask Claude to change this analysis</summary><textarea id="pfAskText" rows="3" placeholder="e.g. split the step about privacy into two; add the intuition for why the clipped updates have low sensitivity"></textarea><div class="row"><button class="btn primary small" id="pfAskSave">Save request</button></div></details>';
+  const keep=document.activeElement && document.activeElement.id==='pfAskText' ? $('#pfAskText').value : null;
+  el.innerHTML=h;
+  if(keep!==null){ $('#pfAskText').value=keep; $('#pfAskBox').open=true; }
+  if(gid) drawDag(p,gid);
+}
+function drawDag(p,gid){
+  const g=p.graphs[gid], wrap=$('#pfDag'); if(!g || !wrap) return;
+  const nodes=(Array.isArray(g.nodes)?g.nodes:[]).filter(n=>n && n.id), ids=new Map(nodes.map((n,i)=>[String(n.id),i]));
+  const edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>e && ids.has(String(e.from)) && ids.has(String(e.to)) && e.from!==e.to);
+  const N=nodes.length, succ0=nodes.map(()=>[]);
+  // Setting boxes (definitions, assumptions, known tools used by 3+ steps) go in a top row; their arrows show only when selected.
+  const outdeg=new Array(N).fill(0); edges.forEach(e=>outdeg[ids.get(String(e.from))]++);
+  const hub=nodes.map((n,i)=>/^(definition|assumption|known)$/.test(n.kind) && outdeg[i]>=3 && n.kind!=='goal');
+  const isHubEdge=e=>hub[ids.get(String(e.from))];
+  edges.forEach(e=>{ if(!isHubEdge(e)) succ0[ids.get(String(e.from))].push(ids.get(String(e.to))); });
+  // Layers: a node sits just above the highest claim it is used for (longest path down to a sink).
+  const depth=new Array(N).fill(0), vis=new Array(N).fill(0);
+  const D=i=>{ if(vis[i]) return depth[i]; vis[i]=1; let d=0; for(const s of succ0[i]) d=Math.max(d,D(s)+1); vis[i]=2; return depth[i]=d; };
+  for(let i=0;i<N;i++) D(i);
+  const anyHub=hub.some(Boolean), maxD0=Math.max(0,...depth.filter((d,i)=>!hub[i]));
+  const layerOf=depth.map((d,i)=>hub[i]?0:maxD0-d+(anyHub?1:0)), maxD=maxD0+(anyHub?1:0);
+  // Long arrows get a waypoint ("dummy" vertex) in every layer they cross, so they are routed between boxes.
+  const V=nodes.map((n,i)=>({real:true,i,layer:layerOf[i]})), pred=nodes.map(()=>[]), succ=nodes.map(()=>[]), routes=[];
+  edges.forEach(e=>{
+    const a=ids.get(String(e.from)), b=ids.get(String(e.to)), chain=[a];
+    if(hub[a] || layerOf[b]<=layerOf[a]){ routes.push({e,chain:[a,b],hub:hub[a]}); return; }   // setting arrows, or a cycle: drawn directly   // only in a cycle: draw it directly
+    for(let l=layerOf[a]+1;l<layerOf[b];l++){ V.push({real:false,layer:l}); pred.push([]); succ.push([]); chain.push(V.length-1); }
+    chain.push(b);
+    for(let k=0;k+1<chain.length;k++){ succ[chain[k]].push(chain[k+1]); pred[chain[k+1]].push(chain[k]); }
+    routes.push({e,chain});
+  });
+  const layers=[...Array(maxD+1)].map(()=>[]);
+  V.forEach((v,k)=>layers[v.layer].push(k));
+  // Order each layer by the mean position of its neighbours (sweeps down and up) to reduce crossings.
+  const pos=new Array(V.length), place=L=>L.forEach((v,k)=>pos[v]=k);
+  layers.forEach(place);
+  for(let it=0;it<12;it++){
+    const down=it%2===0, nb=down?pred:succ;
+    for(const L of (down?layers:[...layers].reverse())){
+      const key=new Map(L.map(v=>[v, nb[v].length ? nb[v].reduce((s,u)=>s+pos[u],0)/nb[v].length : pos[v]]));
+      L.sort((x,y)=>key.get(x)-key.get(y)||pos[x]-pos[y]); place(L);
+    }
+  }
+  const maxReal=Math.max(1,...layers.map(L=>L.filter(v=>V[v].real).length));
+  const W=Math.min(250,Math.max(190,Math.floor(($('#proofView').clientWidth-60)/maxReal)-26)), GX=26, GY=58, DW=14;
+  const formal=!!state.pfFormal;
+  wrap.innerHTML=nodes.map(n=>{
+    const k=PF_KINDS[n.kind]?n.kind:'step', exp=n.expand && p.graphs[n.expand];
+    const body=formal && n.formal ? n.formal : (n.informal||n.formal||'');
+    return '<div class="dnode k-'+k+'" data-pfn="'+esc(String(n.id))+'" style="width:'+W+'px">'+
+      '<div class="dk">'+PF_KINDS[k]+(exp?'<button class="dexp" data-pfexp="'+esc(n.expand)+'" title="Open the proof of this step as its own graph">⊕ proof</button>':'')+'</div>'+
+      '<div class="dt">'+pfInline(n.title||n.id)+'</div><div class="dx md">'+pfMd(body)+'</div>'+
+      (hub[nodes.indexOf(n)]?'<div class="dhub">used by '+outdeg[nodes.indexOf(n)]+' steps · click to show</div>':'')+'</div>';
+  }).join('');
+  const els=[...wrap.querySelectorAll('.dnode')];
+  els.forEach(e=>{ const x=e.querySelector('.dx'); if(x && x.scrollHeight>x.clientHeight+2){ x.classList.add('clip'); e.title='Click for the full text'; } });
+  const wid=v=>V[v].real?W:DW, gap=(u,v)=>(V[u].real&&V[v].real)?GX:10;
+  // x positions: pull every vertex towards its neighbours, keeping the layer's order and spacing.
+  const X=new Array(V.length);
+  layers.forEach(L=>{ let x=0; L.forEach((v,k)=>{ if(k) x+=gap(L[k-1],v); X[v]=x; x+=wid(v); }); });
+  const centre=v=>X[v]+wid(v)/2;
+  for(let it=0;it<16;it++){
+    const down=it%2===0, nb=down?pred:succ;
+    for(const L of (down?layers:[...layers].reverse())){
+      const want=L.map(v=> nb[v].length ? nb[v].reduce((s,u)=>s+centre(u),0)/nb[v].length-wid(v)/2 : X[v]);
+      const x=want.slice();
+      for(let k=1;k<L.length;k++) x[k]=Math.max(x[k],x[k-1]+wid(L[k-1])+gap(L[k-1],L[k]));
+      for(let k=L.length-2;k>=0;k--) x[k]=Math.min(x[k],x[k+1]-wid(L[k])-gap(L[k],L[k+1]));
+      const shift=L.reduce((s,v,k)=>s+want[k]-x[k],0)/Math.max(1,L.length);
+      L.forEach((v,k)=>X[v]=x[k]+shift);
+    }
+  }
+  const minX=Math.min(...V.map((v,k)=>X[k])); V.forEach((v,k)=>X[k]-=minX);
+  const totalW=Math.max(...V.map((v,k)=>X[k]+wid(k)));
+  // y positions
+  const H=nodes.map((n,i)=>els[i].offsetHeight), top=[], bot=[]; let y=0;
+  layers.forEach((L,l)=>{ const h=Math.max(0,...L.filter(v=>V[v].real).map(v=>H[V[v].i])); top[l]=y; bot[l]=y+h; y+=h+GY; });
+  const totalH=Math.max(0,y-GY);
+  nodes.forEach((n,i)=>{ els[i].style.left=X[i]+'px'; els[i].style.top=top[layerOf[i]]+'px'; });
+  wrap.style.width=totalW+'px'; wrap.style.height=totalH+'px';
+  let svg='<svg class="dsvg" width="'+totalW+'" height="'+totalH+'"><defs><marker id="pfArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+  routes.forEach(({e,chain,hub:hb})=>{
+    const pts=[];   // [x, yTop, yBottom] for each vertex on the route
+    chain.forEach((v,k)=>{ const c=centre(v);
+      if(V[v].real){ const i=V[v].i, t=top[layerOf[i]]; pts.push(k===0?[c,t+H[i]]:[c,t-2]); }
+      else{ pts.push([c,top[V[v].layer]]); pts.push([c,bot[V[v].layer]]); } });
+    let d='M'+pts[0][0]+','+pts[0][1];
+    for(let k=1;k<pts.length;k++){
+      const [x1,y1]=pts[k-1], [x2,y2]=pts[k];
+      if(x1===x2){ d+=' L'+x2+','+y2; continue; }
+      const dy=Math.max(18,(y2-y1)/2); d+=' C'+x1+','+(y1+dy)+' '+x2+','+(y2-dy)+' '+x2+','+y2;
+    }
+    svg+='<path class="dedge'+(hb?' hubedge':'')+'" data-from="'+esc(String(e.from))+'" data-to="'+esc(String(e.to))+'" d="'+d+'" marker-end="url(#pfArr)"><title>'+esc(e.label||'')+'</title></path>';
+  });
+  wrap.insertAdjacentHTML('afterbegin',svg+'</svg>');
+  pfSelect(state.pf.sel && ids.has(state.pf.sel) ? state.pf.sel : null);
+}
+function pfSelect(id,scroll){
+  const p=pfCur(), wrap=$('#pfDag'); if(!p || !wrap) return;
+  const gid=state.pf.path[state.pf.path.length-1], g=p.graphs[gid];
+  const n=id && (g.nodes||[]).find(x=>String(x.id)===id);
+  state.pf.sel=n?id:null; uiSoon();
+  const near=new Set(n?[id]:[]);
+  wrap.querySelectorAll('.dedge').forEach(e=>{ const hot=!!n && (e.dataset.from===id || e.dataset.to===id); e.classList.toggle('hot',hot); if(hot){ near.add(e.dataset.from); near.add(e.dataset.to); } });
+  wrap.querySelectorAll('.dnode').forEach(e=>{ e.classList.toggle('sel',e.dataset.pfn===id); e.classList.toggle('near',near.has(e.dataset.pfn)); });
+  wrap.classList.toggle('focus',!!n);
+  $('#pfDetail').innerHTML= n ? pfDetailHtml(p,gid,n) : '<p class="hint" style="margin:10px 2px">Click a box to see the step in plain words and formally, what it is built from, and how it follows.</p>';
+  if(n && scroll){ const el=wrap.querySelector('.dnode.sel'); if(el) el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); }
+}
+function pfDetailHtml(p,gid,n){
+  const g=p.graphs[gid], E=Array.isArray(g.edges)?g.edges:[], byId=Object.fromEntries((g.nodes||[]).map(x=>[String(x.id),x]));
+  const ins=E.filter(e=>String(e.to)===String(n.id) && byId[e.from]), outs=E.filter(e=>String(e.from)===String(n.id) && byId[e.to]);
+  const k=PF_KINDS[n.kind]?n.kind:'step', link=(i)=>'<button class="linkbtn" data-pfsel="'+esc(String(i))+'">'+pfInline(byId[i].title||i)+'</button>';
+  let h='<div class="pfdetail k-'+k+'"><div class="dk">'+PF_KINDS[k]+'</div><h3>'+pfInline(n.title||n.id)+'</h3>';
+  if(n.informal) h+='<h4>In plain words</h4><div class="md">'+pfMd(n.informal)+'</div>';
+  if(n.formal) h+='<h4>Formal statement</h4><div class="md">'+pfMd(n.formal)+'</div>';
+  if(ins.length) h+='<h4>Built from</h4><ul>'+ins.map(e=>'<li>'+link(e.from)+(e.label?' — '+pfInline(e.label):'')+'</li>').join('')+'</ul>';
+  if(n.proof) h+='<h4>'+(ins.length?'How it follows':'Why it holds')+'</h4><div class="md">'+pfMd(n.proof)+'</div>';
+  if(outs.length) h+='<h4>Used for</h4><ul>'+outs.map(e=>'<li>'+link(e.to)+(e.label?' — '+pfInline(e.label):'')+'</li>').join('')+'</ul>';
+  if(n.expand && p.graphs[n.expand]) h+='<p><button class="btn primary small" data-pfexp="'+esc(n.expand)+'">⊕ Open the proof of this step</button></p>';
+  h+='<details class="pfask"><summary>✏️ Ask Claude to change this step</summary><textarea rows="3" id="pfNodeAsk" placeholder="e.g. explain why this holds with a small example; split it into two steps"></textarea><div class="row"><button class="btn primary small" data-pfasknode="'+esc(gid+'/'+n.id)+'">Save request</button></div></details>';
+  return h+'</div>';
+}
+$('#proofView').addEventListener('click',e=>{
+  const t=e.target; let b;
+  if((b=t.closest('[data-pfexp]'))){ e.stopPropagation(); state.pf.path.push(b.dataset.pfexp); state.pf.sel=null; renderProofView(); uiSoon(); $('#proofView').scrollIntoView({block:'start'}); return; }
+  if((b=t.closest('[data-pfcrumb]'))){ state.pf.path=state.pf.path.slice(0,+b.dataset.pfcrumb+1); state.pf.sel=null; renderProofView(); uiSoon(); return; }
+  if((b=t.closest('[data-pfsel]'))){ pfSelect(b.dataset.pfsel,true); return; }
+  if((b=t.closest('[data-pfasknode]'))){ const x=$('#pfNodeAsk'); if(x && x.value.trim()) pfAddRequest(x.value,b.dataset.pfasknode); return; }
+  if(t.closest('#pfAskSave')){ const x=$('#pfAskText'); if(x && x.value.trim()) pfAddRequest(x.value,''); return; }
+  if((b=t.closest('.dnode'))){ pfSelect(state.pf.sel===b.dataset.pfn?null:b.dataset.pfn); return; }
+});
+$('#proofView').addEventListener('change',e=>{
+  if(e.target.id==='pfFormal'){ state.pfFormal=e.target.checked; try{ localStorage.setItem('paperReader.pfFormal',state.pfFormal?'1':''); }catch(err){} const p=pfCur(); if(p) drawDag(p,state.pf.path[state.pf.path.length-1]); }
+  if(e.target.id==='pfSel'){ state.pf={id:e.target.value,path:[],sel:null}; renderProofView(); uiSoon(); }
+});
+try{ state.pfFormal=!!localStorage.getItem('paperReader.pfFormal'); }catch(e){}
+window.addEventListener('resize',()=>{ clearTimeout(state.pfRz); state.pfRz=setTimeout(()=>{ if(state.view==='proof'){ const p=pfCur(); if(p && p.root) drawDag(p,state.pf.path[state.pf.path.length-1]); } },200); });
 
 /* ---- wiring ---- */
 $('#file').addEventListener('change',e=>handleFiles(e.target.files));
@@ -2709,6 +3061,7 @@ $('#bApply').onclick=()=>{
 $('#tabPaper').onclick=()=>setView('paper');
 $('#tabGuide').onclick=()=>setView('guide');
 $('#tabPdf').onclick=()=>setView('pdf');
+$('#tabProof').onclick=()=>setView('proof');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 /* =========================================================================
@@ -2763,13 +3116,13 @@ function buildInstructions(){
 '# Paper library — instructions for Claude','',
 `This folder is a paper-reading library. The user reads papers in the app (\`index.html\`, opened in Chrome or Edge), which watches this folder and shows whatever you write here within a few seconds. Your job is to write the files described below. Never ask the user to copy or paste anything into the app.
 
-Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
+Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
 
 **Answer in the chat first, then update the files.** The user is waiting for you, so whenever they ask something in this chat, read what you need and then write your full answer as a chat message *before* you write or edit any file. Only after that answer, save it to the library (the discussion file, a guide change, settings, …), and end with one short line saying what you saved. Do this for requests too: if the user asks you to change, add or rewrite something, first reply in the chat with the substance (the answer, the explanation, or exactly what you are about to change and why), then make the change. Never make the user wait through file edits before they see your answer. (Long batch jobs like adding a paper or writing a whole guide: say in one or two lines what you are about to do, then do it.)
 
 ## Watching a paper
 
-The user saves questions, follow-ups and revision requests in the app. A small script, \`.watch/watcher.py\`, can wait for them on one paper and wake you when one arrives, so you answer without being asked. It costs no tokens while it waits.
+The user saves questions, follow-ups, revision requests and proof-analysis requests in the app. A small script, \`.watch/watcher.py\`, can wait for them on one paper and wake you when one arrives, so you answer without being asked. It costs no tokens while it waits.
 
 **When to watch.** Watch a paper (1) automatically, right after you finish adding it to the library (from the inbox, arXiv or a PDF), and (2) whenever the user asks ("watch <paper>"). Do not start watching otherwise. A session may watch several papers; each one is a separate background command.
 
@@ -2781,7 +3134,7 @@ The user saves questions, follow-ups and revision requests in the app. A small s
 3. Otherwise run \`python3 .watch/watcher.py watch --paper <slug> --owner <id>\` **in the background** (as a background command, so you are notified when it exits), and say in one line that you are watching that paper.
 
 **When a watcher exits**, you are notified with its output:
-- \`PENDING paper=<slug> owner=<id>\` and a list of files: handle every listed item. \`question\`: answer it as in "Answer open questions" (it may be a follow-up at the end of a thread). \`revision\`: apply it as in "Apply guide edits". The user is reading in the app, so write the files straight away (the answer-in-the-chat-first rule is for things asked in this chat), then post one short line here per item, e.g. "Answered “<question>” (<paper>)". If you cannot handle an item, write an answer that says why, so it is no longer open. Then start the same command again in the background: \`python3 .watch/watcher.py watch --paper <slug> --owner <id>\`. Do this every time, so watching never silently stops.
+- \`PENDING paper=<slug> owner=<id>\` and a list of files: handle every listed item. \`question\`: answer it as in "Answer open questions" (it may be a follow-up at the end of a thread). \`revision\`: apply it as in "Apply guide edits". \`proof\`: write the requested analysis, or apply its open change requests, as in "Proof analyses". The user is reading in the app, so write the files straight away (the answer-in-the-chat-first rule is for things asked in this chat), then post one short line here per item, e.g. "Answered “<question>” (<paper>)". If you cannot handle an item, write an answer that says why, so it is no longer open. Then start the same command again in the background: \`python3 .watch/watcher.py watch --paper <slug> --owner <id>\`. Do this every time, so watching never silently stops.
 - \`BUSY\`: another session watches that paper; don't retry.
 - \`LOST\`: another session took the paper over; stop watching it.
 - Any other exit (an error, or the process was killed): say so in one line and start it once more.
@@ -2806,6 +3159,7 @@ papers/<slug>/             one folder per paper
   guide/<section-id>.md    one Markdown file per study-guide section
   discussion/<name>.md     the user's questions and your answers
   edits/<name>.md          the user's requests to revise parts of the study guide
+  proofs/<id>.json         proof analyses: a proof split into logical steps, shown as a graph
 .watch/                    watcher.py (waits for questions on a paper) and locks/<slug>.json (who watches each paper; do not edit)
 \`\`\`
 
@@ -2931,6 +3285,50 @@ quote: <the text the user selected, or empty>
 A request is open while the text under "## Done" is empty. "Apply my guide edits" means: for every open request (in every paper, or the paper the user names), edit \`guide/<section>.md\` so that the part identified by \`quote\` (or, if empty, by \`heading\`; if both are empty, the whole section) follows the instruction. Change only what the request asks for; keep the rest of the file, the heading structure and the source-link rule. Then write one line under "## Done" saying what you changed. Leave everything above "## Done" unchanged.
 
 If the user asks in this chat to change part of the guide, just make the change directly; no request file is needed.`,'',
+'## Proof analyses → `papers/<slug>/proofs/<id>.json`','',
+`A proof analysis helps the user understand one proof. It splits the proof into logical steps and shows them in the app's **Proofs** tab as a graph (a DAG): ingredients (assumptions, definitions, known results, lemmas, intermediate claims) are boxes, and an arrow goes from each ingredient to the claim it is used for, down to the statement being proved. A box whose own proof has several steps can be opened (⊕) into its own graph. The user requests an analysis from the paper (🧩 next to a theorem or lemma), or asks in this chat ("analyze the proof of Theorem 3.1 in <paper>"); then create the file yourself.
+
+The file (one per analysed statement; \`<id>\` is a short slug such as \`theorem-3-1\`):
+
+\`\`\`json
+{
+  "target": "Theorem 3.1",
+  "quote": "the statement's first words, copied from the LaTeX",
+  "title": "short name of the result, e.g. Main upper bound",
+  "asked": "YYYY-MM-DD HH:MM:SS",
+  "status": "done",
+  "answered": "YYYY-MM-DD HH:MM:SS",
+  "note": "",
+  "requests": [],
+  "root": "main",
+  "graphs": {
+    "main": {
+      "title": "The whole proof",
+      "overview": "Markdown prose: the storyline of the proof.",
+      "nodes": [
+        {"id": "goal", "kind": "goal", "title": "Main theorem", "informal": "...", "formal": "...", "proof": "...", "expand": null},
+        {"id": "privacy", "kind": "step", "title": "Each level is private", "informal": "...", "formal": "...", "proof": "...", "expand": "privacy"}
+      ],
+      "edges": [{"from": "privacy", "to": "goal", "label": "how the ingredient is used"}]
+    },
+    "privacy": {"title": "Why each level is private", "overview": "...", "nodes": [], "edges": []}
+  }
+}
+\`\`\`
+
+When the app saves a request, it writes \`target\` (the statement's name as the app numbers it, which may differ from the paper's own numbering), \`quote\`, \`asked\`, \`"status": "requested"\`, an optional \`note\` (what the user wants to understand), and empty \`graphs\`. Find the statement in the LaTeX from \`quote\`, and write the whole analysis into the same file: fill in \`title\`, \`root\` and \`graphs\`, set \`"status": "done"\` and \`answered\` (run \`date '+%Y-%m-%d %H:%M:%S'\`), and keep \`target\`, \`quote\`, \`asked\` and \`note\` unchanged. You may correct \`target\` to the paper's own name for the statement (e.g. "Theorem 3.1").
+
+How to split the proof:
+- Follow the proof's logic, not its text. Each node is one claim that a reader can understand and check on its own: a logical step, not a line of algebra. Merge trivial steps; split a step that mixes two ideas. Read the proofs of the lemmas the proof uses, so that you understand and can explain every step.
+- Kinds: \`goal\` (the statement this graph proves; exactly one per graph, at the bottom), \`step\` (an intermediate claim proved inside this proof), \`lemma\` (a lemma, proposition or claim of the paper, named as the paper names it), \`known\` (a result or standard tool from other work, with a citation), \`assumption\` (a hypothesis of the statement, or a parameter choice), \`definition\` (an object the proof defines, e.g. the algorithm or a potential function).
+- \`edges\`: from each ingredient to the claim it is used for. The \`label\` says in a few words how it is used ("bounds each term of the sum", "applied with $\\delta = 1/k$"). Every node must lead (through the arrows) to the goal, and the graph must have no cycles. Keep arrows sparse: draw one only where the claim really uses the ingredient, not where it merely uses its notation. A definition, assumption or known result used by three or more steps is shown in a top row as a setting, with its arrows hidden until clicked.
+- Size: about 5 to 12 nodes per graph. When a step's own proof has several logical steps, give it a sub-graph: set its \`expand\` to the sub-graph's id and add that graph to \`graphs\`, with the same format and a \`goal\` node restating the step. Nest as deep as the proof needs. The root graph, with its overview, must hold all the high-level information of the proof: a reader who never opens a sub-graph should still know every main idea and how they fit together.
+- For every node: \`title\`: a few words (plain words, little or no math). \`informal\`: one or two short sentences (about 30 words at most) in plain words, saying what the claim means and why it matters; minimal math. The box in the graph shows this text; the details panel shows everything else. \`formal\`: the precise statement in the paper's notation, with its quantifiers, constants and conditions. \`proof\`: for a \`goal\`, \`step\` or \`lemma\`: how it follows from the nodes with arrows into it, in a few sentences: this is where the steps are combined; for an \`assumption\`, \`definition\` or \`known\` result: what it is and why it holds, or where it comes from. Define each symbol the first time it appears in the graph.
+- \`overview\` (each graph): a short paragraph of flowing prose that tells the storyline: the strategy, the order of the steps, and how they combine into the goal. Refer to the steps by their titles.
+- Follow the source-link rule in \`informal\`, \`formal\` and \`proof\` ([[src: …]] right after statements about the paper), and name places in the paper exactly as the paper numbers them ("Lemma 4.2", "Eq. (7)").
+- The file is JSON: escape every backslash in LaTeX as \`\\\\\` and every double quote as \`\\"\`. Write it with a short Python script (\`json.dump\`) rather than by hand, then check that it loads, that every edge connects existing nodes, that every \`expand\` names an existing graph, and that there are no cycles.
+
+Change requests: the user can ask for changes from the Proofs tab. They are appended to \`requests\`: \`{"asked": "...", "node": "<graph id>/<node id>, or empty for the whole analysis", "text": "the user's instruction", "done": ""}\`. A request is open while its \`done\` is empty. "Apply my proof-analysis requests" means: for every open request (in every paper, or the paper the user names), change the analysis as asked, then write one line in \`done\` saying what you changed. Leave the request itself unchanged. If the user asks in this chat to change an analysis, just change the file.`,'',
 '## Changing the settings, and questions about the library','',
 `The study-guide sections and their prompts live in \`settings.json\`. The user can edit them in the app, or ask you in this chat (e.g. "add a section on proofs", "make the background section shorter", "turn off the literature review"). To change them, edit \`settings.json\` and keep its exact format:
 
@@ -3093,6 +3491,7 @@ function uiSave(){
     p.closed=[...(state.paperClosed||[])];
     if(state.guideOpen) p.open=[...state.guideOpen];
     const v=state.sel>=0 && state.db.variables[state.sel]; p.sel= v ? v.id : null;
+    p.pf=state.pf&&state.pf.id ? {id:state.pf.id,path:state.pf.path||[],sel:state.pf.sel||null} : null;
     p.t=Date.now(); u.papers[slug]=p;
   }
   uiWrite(u);
@@ -3115,6 +3514,7 @@ function restorePaperUi(slug){
   state.restoring=true;
   try{
     state.guideOpen=new Set(p.open||[]);
+    if(p.pf && p.pf.id) state.pf={id:p.pf.id,path:p.pf.path||[],sel:p.pf.sel||null};
     state.scrollPos={...(p.scroll||{})};
     if(p.sel){ const k=state.db.variables.findIndex(v=>v.id===p.sel); if(k>=0){ state.sel=k; paint(); renderPanel(); } }
     const v=p.view==='pdf' && $('#tabPdf').classList.contains('hidden') ? 'paper' : (p.view||'paper');
@@ -3230,7 +3630,7 @@ async function openLibPaper(slug){
   state.restoring=false;
   placeSettings('guide');
   if(r.missing.length) $('#bannerWarn').textContent='Could not find included file(s): '+r.missing.join(', ');
-  state.paperSig={};
+  state.paperSig={}; state.proofs=[]; state.pf={id:null,path:[],sel:null};
   state.restoring=true; await refreshPaper(true); state.restoring=false;
   if(!restorePaperUi(slug)) uiSave();
   startPoll(()=>refreshPaper(false),2500);
@@ -3244,7 +3644,7 @@ async function refreshPaper(force){
   for(const f of await walk(root,'papers/'+slug)){ const file=await f.h.getFile(); info[f.path.slice(base.length)]=file; }
   const sigOf=pred=>Object.keys(info).filter(pred).sort().map(n=>n+':'+info[n].lastModified+':'+info[n].size).join('|');
   const sig={src:sigOf(n=>n==='paper.tex'||/^source\/.*\.(tex|ltx)$/i.test(n)), sym:sigOf(n=>n==='symbols.json'),
-    guide:sigOf(n=>/^guide\/[^/]+\.md$/.test(n)), disc:sigOf(n=>/^discussion\/[^/]+\.md$/.test(n)), edits:sigOf(n=>/^edits\/[^/]+\.md$/.test(n)), pdf:sigOf(n=>n==='original.pdf'), tldr:sigOf(n=>n==='tldr.json'),
+    guide:sigOf(n=>/^guide\/[^/]+\.md$/.test(n)), disc:sigOf(n=>/^discussion\/[^/]+\.md$/.test(n)), edits:sigOf(n=>/^edits\/[^/]+\.md$/.test(n)), proofs:sigOf(n=>/^proofs\/[^/]+\.json$/.test(n)), pdf:sigOf(n=>n==='original.pdf'), tldr:sigOf(n=>n==='tldr.json'),
     fig:sigOf(n=>/^figures\//.test(n) || /^source\/.*\.(png|jpe?g|gif|svg|webp)$/i.test(n))};
   const old=state.paperSig||{};
   if(!force && sig.src!==old.src){
@@ -3286,6 +3686,14 @@ async function refreshPaper(force){
       $('#tabPdf').classList.remove('hidden');
     }else $('#tabPdf').classList.add('hidden');
   }
+  if(force || sig.proofs!==old.proofs){
+    const P=[];
+    for(const n of Object.keys(info).sort()) if(/^proofs\/[^/]+\.json$/.test(n)) P.push(pfParse(await info[n].text(),n.slice(7)));
+    P.sort((a,b)=>String(a.asked||'').localeCompare(String(b.asked||'')));
+    state.proofs=P; placeProofLinks();
+    if(state.view==='proof') renderProofView();
+  }else if(watchChanged && state.view==='proof') renderProofView();
+  $('#tabProof').classList.remove('hidden');
   state.paperSig=sig;
   if(guideChanged){ placePaperDiscLinks(); if(state.sel>=0) renderPanel(true); }
   updateBanner();

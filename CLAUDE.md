@@ -4,13 +4,13 @@
 
 This folder is a paper-reading library. The user reads papers in the app (`index.html`, opened in Chrome or Edge), which watches this folder and shows whatever you write here within a few seconds. Your job is to write the files described below. Never ask the user to copy or paste anything into the app.
 
-Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
+Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
 
 **Answer in the chat first, then update the files.** The user is waiting for you, so whenever they ask something in this chat, read what you need and then write your full answer as a chat message *before* you write or edit any file. Only after that answer, save it to the library (the discussion file, a guide change, settings, …), and end with one short line saying what you saved. Do this for requests too: if the user asks you to change, add or rewrite something, first reply in the chat with the substance (the answer, the explanation, or exactly what you are about to change and why), then make the change. Never make the user wait through file edits before they see your answer. (Long batch jobs like adding a paper or writing a whole guide: say in one or two lines what you are about to do, then do it.)
 
 ## Watching a paper
 
-The user saves questions, follow-ups and revision requests in the app. A small script, `.watch/watcher.py`, can wait for them on one paper and wake you when one arrives, so you answer without being asked. It costs no tokens while it waits.
+The user saves questions, follow-ups, revision requests and proof-analysis requests in the app. A small script, `.watch/watcher.py`, can wait for them on one paper and wake you when one arrives, so you answer without being asked. It costs no tokens while it waits.
 
 **When to watch.** Watch a paper (1) automatically, right after you finish adding it to the library (from the inbox, arXiv or a PDF), and (2) whenever the user asks ("watch <paper>"). Do not start watching otherwise. A session may watch several papers; each one is a separate background command.
 
@@ -22,7 +22,7 @@ The user saves questions, follow-ups and revision requests in the app. A small s
 3. Otherwise run `python3 .watch/watcher.py watch --paper <slug> --owner <id>` **in the background** (as a background command, so you are notified when it exits), and say in one line that you are watching that paper.
 
 **When a watcher exits**, you are notified with its output:
-- `PENDING paper=<slug> owner=<id>` and a list of files: handle every listed item. `question`: answer it as in "Answer open questions" (it may be a follow-up at the end of a thread). `revision`: apply it as in "Apply guide edits". The user is reading in the app, so write the files straight away (the answer-in-the-chat-first rule is for things asked in this chat), then post one short line here per item, e.g. "Answered “<question>” (<paper>)". If you cannot handle an item, write an answer that says why, so it is no longer open. Then start the same command again in the background: `python3 .watch/watcher.py watch --paper <slug> --owner <id>`. Do this every time, so watching never silently stops.
+- `PENDING paper=<slug> owner=<id>` and a list of files: handle every listed item. `question`: answer it as in "Answer open questions" (it may be a follow-up at the end of a thread). `revision`: apply it as in "Apply guide edits". `proof`: write the requested analysis, or apply its open change requests, as in "Proof analyses". The user is reading in the app, so write the files straight away (the answer-in-the-chat-first rule is for things asked in this chat), then post one short line here per item, e.g. "Answered “<question>” (<paper>)". If you cannot handle an item, write an answer that says why, so it is no longer open. Then start the same command again in the background: `python3 .watch/watcher.py watch --paper <slug> --owner <id>`. Do this every time, so watching never silently stops.
 - `BUSY`: another session watches that paper; don't retry.
 - `LOST`: another session took the paper over; stop watching it.
 - Any other exit (an error, or the process was killed): say so in one line and start it once more.
@@ -47,6 +47,7 @@ papers/<slug>/             one folder per paper
   guide/<section-id>.md    one Markdown file per study-guide section
   discussion/<name>.md     the user's questions and your answers
   edits/<name>.md          the user's requests to revise parts of the study guide
+  proofs/<id>.json         proof analyses: a proof split into logical steps, shown as a graph
 .watch/                    watcher.py (waits for questions on a paper) and locks/<slug>.json (who watches each paper; do not edit)
 ```
 
@@ -296,6 +297,52 @@ quote: <the text the user selected, or empty>
 A request is open while the text under "## Done" is empty. "Apply my guide edits" means: for every open request (in every paper, or the paper the user names), edit `guide/<section>.md` so that the part identified by `quote` (or, if empty, by `heading`; if both are empty, the whole section) follows the instruction. Change only what the request asks for; keep the rest of the file, the heading structure and the source-link rule. Then write one line under "## Done" saying what you changed. Leave everything above "## Done" unchanged.
 
 If the user asks in this chat to change part of the guide, just make the change directly; no request file is needed.
+
+## Proof analyses → `papers/<slug>/proofs/<id>.json`
+
+A proof analysis helps the user understand one proof. It splits the proof into logical steps and shows them in the app's **Proofs** tab as a graph (a DAG): ingredients (assumptions, definitions, known results, lemmas, intermediate claims) are boxes, and an arrow goes from each ingredient to the claim it is used for, down to the statement being proved. A box whose own proof has several steps can be opened (⊕) into its own graph. The user requests an analysis from the paper (🧩 next to a theorem or lemma), or asks in this chat ("analyze the proof of Theorem 3.1 in <paper>"); then create the file yourself.
+
+The file (one per analysed statement; `<id>` is a short slug such as `theorem-3-1`):
+
+```json
+{
+  "target": "Theorem 3.1",
+  "quote": "the statement's first words, copied from the LaTeX",
+  "title": "short name of the result, e.g. Main upper bound",
+  "asked": "YYYY-MM-DD HH:MM:SS",
+  "status": "done",
+  "answered": "YYYY-MM-DD HH:MM:SS",
+  "note": "",
+  "requests": [],
+  "root": "main",
+  "graphs": {
+    "main": {
+      "title": "The whole proof",
+      "overview": "Markdown prose: the storyline of the proof.",
+      "nodes": [
+        {"id": "goal", "kind": "goal", "title": "Main theorem", "informal": "...", "formal": "...", "proof": "...", "expand": null},
+        {"id": "privacy", "kind": "step", "title": "Each level is private", "informal": "...", "formal": "...", "proof": "...", "expand": "privacy"}
+      ],
+      "edges": [{"from": "privacy", "to": "goal", "label": "how the ingredient is used"}]
+    },
+    "privacy": {"title": "Why each level is private", "overview": "...", "nodes": [], "edges": []}
+  }
+}
+```
+
+When the app saves a request, it writes `target` (the statement's name as the app numbers it, which may differ from the paper's own numbering), `quote`, `asked`, `"status": "requested"`, an optional `note` (what the user wants to understand), and empty `graphs`. Find the statement in the LaTeX from `quote`, and write the whole analysis into the same file: fill in `title`, `root` and `graphs`, set `"status": "done"` and `answered` (run `date '+%Y-%m-%d %H:%M:%S'`), and keep `target`, `quote`, `asked` and `note` unchanged. You may correct `target` to the paper's own name for the statement (e.g. "Theorem 3.1").
+
+How to split the proof:
+- Follow the proof's logic, not its text. Each node is one claim that a reader can understand and check on its own: a logical step, not a line of algebra. Merge trivial steps; split a step that mixes two ideas. Read the proofs of the lemmas the proof uses, so that you understand and can explain every step.
+- Kinds: `goal` (the statement this graph proves; exactly one per graph, at the bottom), `step` (an intermediate claim proved inside this proof), `lemma` (a lemma, proposition or claim of the paper, named as the paper names it), `known` (a result or standard tool from other work, with a citation), `assumption` (a hypothesis of the statement, or a parameter choice), `definition` (an object the proof defines, e.g. the algorithm or a potential function).
+- `edges`: from each ingredient to the claim it is used for. The `label` says in a few words how it is used ("bounds each term of the sum", "applied with $\delta = 1/k$"). Every node must lead (through the arrows) to the goal, and the graph must have no cycles. Keep arrows sparse: draw one only where the claim really uses the ingredient, not where it merely uses its notation. A definition, assumption or known result used by three or more steps is shown in a top row as a setting, with its arrows hidden until clicked.
+- Size: about 5 to 12 nodes per graph. When a step's own proof has several logical steps, give it a sub-graph: set its `expand` to the sub-graph's id and add that graph to `graphs`, with the same format and a `goal` node restating the step. Nest as deep as the proof needs. The root graph, with its overview, must hold all the high-level information of the proof: a reader who never opens a sub-graph should still know every main idea and how they fit together.
+- For every node: `title`: a few words (plain words, little or no math). `informal`: one or two short sentences (about 30 words at most) in plain words, saying what the claim means and why it matters; minimal math. The box in the graph shows this text; the details panel shows everything else. `formal`: the precise statement in the paper's notation, with its quantifiers, constants and conditions. `proof`: for a `goal`, `step` or `lemma`: how it follows from the nodes with arrows into it, in a few sentences: this is where the steps are combined; for an `assumption`, `definition` or `known` result: what it is and why it holds, or where it comes from. Define each symbol the first time it appears in the graph.
+- `overview` (each graph): a short paragraph of flowing prose that tells the storyline: the strategy, the order of the steps, and how they combine into the goal. Refer to the steps by their titles.
+- Follow the source-link rule in `informal`, `formal` and `proof` ([[src: …]] right after statements about the paper), and name places in the paper exactly as the paper numbers them ("Lemma 4.2", "Eq. (7)").
+- The file is JSON: escape every backslash in LaTeX as `\\` and every double quote as `\"`. Write it with a short Python script (`json.dump`) rather than by hand, then check that it loads, that every edge connects existing nodes, that every `expand` names an existing graph, and that there are no cycles.
+
+Change requests: the user can ask for changes from the Proofs tab. They are appended to `requests`: `{"asked": "...", "node": "<graph id>/<node id>, or empty for the whole analysis", "text": "the user's instruction", "done": ""}`. A request is open while its `done` is empty. "Apply my proof-analysis requests" means: for every open request (in every paper, or the paper the user names), change the analysis as asked, then write one line in `done` saying what you changed. Leave the request itself unchanged. If the user asks in this chat to change an analysis, just change the file.
 
 ## Changing the settings, and questions about the library
 

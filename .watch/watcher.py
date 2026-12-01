@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch one paper of this library for questions and revision requests saved in the app.
+"""Watch one paper of this library for questions, revision requests and proof-analysis requests saved in the app.
 
 A Claude Code session runs `watch --paper <slug>` in the background. The script costs no tokens
 while it waits; when something on that paper is waiting for an answer it prints what and exits,
@@ -123,6 +123,17 @@ def edit_open(text):
     m = re.search(r'^##[ \t]+Done[ \t]*$', body, re.M)
     return bool(re.search(r'^##[ \t]+Request', body, re.M)) and (not m or not body[m.end():].strip())
 
+def proof_open(text):
+    try:
+        j = json.loads(text)
+    except Exception:
+        return False                                  # half-written or broken: not a request
+    if not isinstance(j, dict):
+        return False
+    if j.get('status') != 'done':
+        return True                                   # a requested analysis not written yet
+    return any(isinstance(r, dict) and not str(r.get('done', '')).strip() for r in (j.get('requests') or []))
+
 def papers():
     try:
         return sorted(n for n in os.listdir(PAPERS) if os.path.isdir(os.path.join(PAPERS, n)) and not n.startswith('.'))
@@ -132,10 +143,11 @@ def papers():
 def pending(slugs):
     out = []
     for slug in slugs:
-        for sub, test, kind in (('discussion', disc_open, 'question'), ('edits', edit_open, 'revision')):
+        for sub, ext, test, kind in (('discussion', '.md', disc_open, 'question'), ('edits', '.md', edit_open, 'revision'),
+                                     ('proofs', '.json', proof_open, 'proof')):
             d = os.path.join(PAPERS, slug, sub)
             try:
-                names = sorted(n for n in os.listdir(d) if n.endswith('.md'))
+                names = sorted(n for n in os.listdir(d) if n.endswith(ext))
             except (FileNotFoundError, NotADirectoryError):
                 continue
             for n in names:
@@ -179,7 +191,7 @@ def cmd_pending(a):
     for kind, path in found:
         print('%s\t%s' % (kind, path))
     if not found:
-        print('NOTHING: no open questions or revision requests.')
+        print('NOTHING: no open questions, revision requests or proof-analysis requests.')
     return 0
 
 def cmd_watch(a):
