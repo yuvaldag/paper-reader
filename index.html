@@ -329,6 +329,19 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
 .pfdo,.pfdo p{margin:0;font-size:14.5px}
 .pfwhy,.pfwhy p{margin:1px 0 0;font-size:13px;color:var(--muted)}
 .pfask{margin-top:12px}
+.pfres{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:var(--paper);padding:10px 16px;margin:0 0 10px}
+.pfres>summary{cursor:pointer;list-style:none}
+.pfres>summary::-webkit-details-marker{display:none}
+.pfres>summary::before{content:'▸';color:var(--muted);margin-right:6px}
+.pfres[open]>summary::before{content:'▾'}
+.pfrname{font-weight:700}
+.pfrtitle{color:var(--muted)}
+.pfrtag{font-size:12px;color:var(--accent);margin-left:6px}
+.pfrsum{margin:4px 0 0 16px}
+.pfrsum p{margin:2px 0}
+.pfres h4{margin:10px 0 2px;font:700 12px/1.5 system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pfstmt{font-style:italic}
+.pfract{display:flex;gap:14px;align-items:center;margin-top:10px}
 .pfask summary{cursor:pointer;color:var(--accent);font-size:14px}
 .pfask textarea{width:100%;box-sizing:border-box;margin-top:6px;font:14px/1.45 system-ui,-apple-system,sans-serif}
 </style>
@@ -435,7 +448,7 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
       <div id="gdoc"></div>
     </section>
     <section id="proofView" class="hidden">
-      <div class="gbar"><span class="ttl">Proof analyses</span><select id="pfSel" class="hidden"></select></div>
+      <div class="gbar"><span class="ttl">Proofs</span><select id="pfSel" class="hidden"></select></div>
       <div id="pfBody"></div>
     </section>
     <section id="pdfView" class="hidden">
@@ -949,7 +962,7 @@ function buildDoc(full){
       counter:d?d.counter:'\u0001all', within:d?d.within:null});
     return '\n\n\u0000T'+(thms.length-1)+'\u0000 ';
   });
-  body=body.replace(new RegExp('\\\\end\\{('+THM+')\\*?\\}','gi'),'\n\n');
+  body=body.replace(new RegExp('\\\\end\\{('+THM+')\\*?\\}','gi'),'\n\n\u0000TE\u0000\n\n');
   body=body.replace(/\\begin\{proof\}\s*(\[[^\]]*\])?/g,(m,o)=>'\n\n\\textit{'+(o?o.slice(1,-1):'Proof')+'.} ').replace(/\\end\{proof\}/g,' ∎\n\n');
 
   // sections
@@ -993,9 +1006,12 @@ function buildDoc(full){
   let sec=[0,0,0], appendix=false, eqn=0, lastNum='', section='';
   const thmc={}, secLabel=l=>sec.slice(0,l).map((x,j)=> j===0&&appendix ? String.fromCharCode(64+x) : x).join('.');
   const figc={Figure:0,Table:0,Algorithm:0};
+  let thmHead=-1;   // the block that starts the open theorem environment
   for(let chunk of body.split(/\n[ \t]*\n/)){
     chunk=chunk.trim(); if(!chunk) continue;
     let mm;
+    if(chunk==='\u0000TE\u0000'){ if(thmHead>=0) blocks[thmHead].thmEnd=blocks.length; thmHead=-1; continue; }
+    if(chunk.includes('\u0000TE\u0000')){ chunk=chunk.replace(/\u0000TE\u0000/g,'').trim(); if(!chunk) continue; }
     if((mm=/^\u0000H(\d+)\u0000$/.exec(chunk))){
       const h=heads[+mm[1]];
       if(h.appendix){ appendix=true; sec=[0,0,0]; continue; }
@@ -1046,6 +1062,7 @@ function buildDoc(full){
     let li=false;
     if(chunk[0]==='\u0006'){ li=true; chunk=chunk.slice(1); }
     for(const l of chunk.matchAll(/\\label\{([^}]*)\}/g)) labels[l[1]]= thm&&thm.num ? String(thm.num) : lastNum;
+    if(thm) thmHead=blocks.length;
     blocks.push({kind:'p',src:chunk,thm,li,section});
   }
   blocks.forEach(b=>b.norm=norm(b.src));
@@ -2782,7 +2799,7 @@ function setView(v,jump){   // jump: the caller scrolls to a specific spot itsel
 const PF_KINDS={goal:'Goal',step:'Step',lemma:'Lemma',known:'Known result',assumption:'Assumption',definition:'Definition',algorithm:'Algorithm'};
 function pfSteps(n){ const S=Array.isArray(n.steps)?n.steps.filter(x=>x&&(x.do||x.why)):[]; if(!S.length) return ''; return '<ol class="pfalg">'+S.map(x=>'<li style="--d:'+Math.max(0,Math.min(6,+x.depth||0))+'"><div class="pfdo md">'+pfMd(String(x.do||''))+'</div>'+(x.why?'<div class="pfwhy md">'+pfMd(String(x.why))+'</div>':'')+'</li>').join('')+'</ol>'; }
 const PF_THM=/^(Theorem|Lemma|Proposition|Corollary|Claim)$/;
-state.proofs=[]; state.pf={id:null,path:[],sel:null};
+state.proofs=[]; state.results=null; state.pf={id:null,path:[],sel:null};
 function pfParse(text,file){
   let j; try{ j=JSON.parse(text); }catch(e){ return {id:file.replace(/\.json$/,''),file,bad:e.message,status:'done',graphs:{},requests:[]}; }
   if(!j || typeof j!=='object') j={};
@@ -2869,18 +2886,56 @@ async function pfAddRequest(text,node){
   const k=state.proofs.indexOf(p); state.proofs[k]=pfParse(JSON.stringify(j),p.file);
   renderProofView();
 }
+function pfMainResults(){   // the main results: from results.json, or else the paper's theorems
+  if(state.results && Array.isArray(state.results.results) && state.results.results.length)
+    return {fromFile:true, list:state.results.results.filter(r=>r && (r.target||r.quote)).map(r=>{
+      let bi=-1; if(state.blocks && state.blocks.length){ if(r.quote) bi=findQuote(r.quote); if(bi<0 && r.target){ const t=refIndex().thm[r.target]; if(t!==undefined) bi=t; } }
+      return {...r, bi}; })};
+  const B=state.blocks||[], pick=re=>B.map((b,i)=>({b,i})).filter(x=>x.b.thm && re.test(x.b.thm.name));
+  let L=pick(/^(Theorem|Main Theorem)$/i); if(!L.length) L=pick(/^(Proposition|Corollary)$/i);
+  return {fromFile:false, list:L.map(x=>({target:blockShortLabel(x.i), title:x.b.thm.opt||'', bi:x.i}))};
+}
+function pfAnalysisFor(r){
+  return state.proofs.find(p=>(r.bi>=0 && pfBlockOf(p)===r.bi) || [r.target,...(Array.isArray(r.also)?r.also:[])].includes(p.target));
+}
+function pfResultsHtml(){
+  const M=pfMainResults(), used=new Set();
+  let h='<h2 class="pfh">Main results</h2>';
+  if(!M.list.length) h+='<div class="card">No theorems found in this paper. To analyse a proof, point at a theorem or lemma in the <b>Paper</b> tab and click <b>🧩 Analyze the proof</b>.</div>';
+  else h+='<p class="hint" style="margin:0 0 10px">Click a result to see it. <b>🧩 Analyze the proof</b> asks Claude to split its proof into logical steps, shown as a graph: each step in plain words and formally, with how the steps combine.</p>';
+  M.list.forEach((r,k)=>{
+    const p=pfAnalysisFor(r); if(p) used.add(p.id);
+    let formal='';
+    if(r.formal) formal='<div class="md">'+pfMd(r.formal)+'</div>';
+    else if(r.bi>=0 && paperEl){
+      const b0=state.blocks[r.bi], end=Math.min(b0.thmEnd||r.bi+1, r.bi+8);
+      for(let i=r.bi;i<end;i++){ const el=paperEl.querySelector('[data-b="'+i+'"]'); if(!el) continue; const c=el.cloneNode(true); c.querySelectorAll('.pfbtn,.tldr,.dlink,button').forEach(x=>x.remove()); c.removeAttribute('data-b'); formal+=c.outerHTML; }
+      if(formal) formal='<div class="pfstmt">'+formal+'</div>';
+    }
+    h+='<details class="pfres"'+(M.list.length===1?' open':'')+'><summary><span class="pfrname">'+esc(r.target||'Result')+'</span>'+(r.title?' <span class="pfrtitle">'+pfInline(r.title)+'</span>':'')+
+      (p?' <span class="pfrtag">'+(p.status!=='done'?'⏳ analysis requested':'🧩 analysed')+'</span>':'')+
+      (r.summary?'<div class="pfrsum md">'+pfMd(r.summary)+'</div>':'')+'</summary>'+
+      (formal?'<h4>Formal statement</h4>'+formal:'')+
+      '<div class="row pfract">'+
+      (p ? '<button class="btn primary small" data-pfopen="'+esc(p.id)+'">🧩 '+(p.status!=='done'?'Show the request':'Open the proof analysis')+'</button>'
+         : (r.bi>=0 && state.paperSlug ? '<button class="btn primary small" data-pfreq="'+r.bi+'">🧩 Analyze the proof</button>' : ''))+
+      (r.bi>=0?'<a href="#" class="xref" data-jump="'+r.bi+'">Show it in the paper</a>':'')+'</div></details>';
+  });
+  if(!M.fromFile && M.list.length && state.paperSlug)
+    h+='<div class="card hint">These are the paper’s theorems, as the app found them. For a short description of each main result, say in Claude Code:'+cmdHtml('list the main results of '+state.paperSlug)+'</div>';
+  const rest=state.proofs.filter(p=>!used.has(p.id));
+  if(rest.length) h+='<h3 style="margin:18px 0 6px">Other proof analyses</h3><ul>'+rest.map(p=>'<li><button class="linkbtn" data-pfopen="'+esc(p.id)+'">'+esc(p.target||p.id)+(p.title?' — '+esc(p.title):'')+'</button>'+(pfPending(p)?' <span class="hint">(pending)</span>':'')+'</li>').join('')+'</ul>';
+  return h;
+}
 function renderProofView(){
   const el=$('#pfBody'); if(!el) return;
   const P=state.proofs, sel=$('#pfSel');
-  sel.innerHTML=P.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.target||p.id)+(p.title?' — '+p.title:'')+(pfPending(p)?' (pending)':''))+'</option>').join('');
-  sel.classList.toggle('hidden',P.length<2);
-  if(!P.length){
-    el.innerHTML='<div class="card">No proof analyses yet. In the <b>Paper</b> tab, point at a theorem or lemma and click <b>🧩 Analyze the proof</b>. Claude splits its proof into logical steps and shows them here as a graph: each step in plain words and formally, with how the steps combine.</div>';
-    return;
-  }
-  let p=pfCur(); if(!p){ p=P[0]; state.pf={id:p.id,path:[],sel:null}; }
+  sel.innerHTML='<option value="">Main results</option>'+P.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.target||p.id)+(p.title?' — '+p.title:'')+(pfPending(p)?' (pending)':''))+'</option>').join('');
+  sel.classList.toggle('hidden',!P.length);
+  let p=pfCur();
+  if(!p){ state.pf={id:null,path:[],sel:null}; sel.value=''; el.innerHTML=pfResultsHtml(); return; }
   sel.value=p.id;
-  let h='<h2 class="pfh">'+esc(p.target||p.id)+(p.title?': '+pfInline(p.title):'')+'</h2>';
+  let h='<p class="hint" style="margin:0 0 6px"><button class="linkbtn" data-pfhome="1">← Main results</button></p><h2 class="pfh">'+esc(p.target||p.id)+(p.title?': '+pfInline(p.title):'')+'</h2>';
   const bi=pfBlockOf(p);
   if(bi>=0) h+='<p class="hint" style="margin:0 0 10px"><a href="#" class="xref" data-jump="'+bi+'">Show the statement in the paper</a></p>';
   if(p.bad) h+='<div class="card"><b>This analysis file could not be read</b> ('+esc(p.bad)+'). Ask Claude to fix <code>proofs/'+esc(p.file)+'</code>.</div>';
@@ -3032,6 +3087,9 @@ function pfDetailHtml(p,gid,n){
 }
 $('#proofView').addEventListener('click',e=>{
   const t=e.target; let b;
+  if((b=t.closest('[data-pfopen]'))){ e.preventDefault(); state.pf={id:b.dataset.pfopen,path:[],sel:null}; renderProofView(); uiSoon(); window.scrollTo(0,0); return; }
+  if((b=t.closest('[data-pfreq]'))){ e.preventDefault(); openProofRequest(+b.dataset.pfreq); return; }
+  if((b=t.closest('[data-pfhome]'))){ state.pf={id:null,path:[],sel:null}; renderProofView(); uiSoon(); window.scrollTo(0,0); return; }
   if((b=t.closest('[data-pfexp]'))){ e.stopPropagation(); state.pf.path.push(b.dataset.pfexp); state.pf.sel=null; renderProofView(); uiSoon(); $('#proofView').scrollIntoView({block:'start'}); return; }
   if((b=t.closest('[data-pfcrumb]'))){ state.pf.path=state.pf.path.slice(0,+b.dataset.pfcrumb+1); state.pf.sel=null; renderProofView(); uiSoon(); return; }
   if((b=t.closest('[data-pfsel]'))){ pfSelect(b.dataset.pfsel,true); return; }
@@ -3041,7 +3099,7 @@ $('#proofView').addEventListener('click',e=>{
 });
 $('#proofView').addEventListener('change',e=>{
   if(e.target.id==='pfFormal'){ state.pfFormal=e.target.checked; try{ localStorage.setItem('paperReader.pfFormal',state.pfFormal?'1':''); }catch(err){} const p=pfCur(); if(p) drawDag(p,state.pf.path[state.pf.path.length-1]); }
-  if(e.target.id==='pfSel'){ state.pf={id:e.target.value,path:[],sel:null}; renderProofView(); uiSoon(); }
+  if(e.target.id==='pfSel'){ state.pf={id:e.target.value||null,path:[],sel:null}; renderProofView(); uiSoon(); }
 });
 try{ state.pfFormal=!!localStorage.getItem('paperReader.pfFormal'); }catch(e){}
 window.addEventListener('resize',()=>{ clearTimeout(state.pfRz); state.pfRz=setTimeout(()=>{ if(state.view==='proof'){ const p=pfCur(); if(p && p.root) drawDag(p,state.pf.path[state.pf.path.length-1]); } },200); });
@@ -3126,7 +3184,7 @@ function buildInstructions(){
 '# Paper library — instructions for Claude','',
 `This folder is a paper-reading library. The user reads papers in the app (\`index.html\`, opened in Chrome or Edge), which watches this folder and shows whatever you write here within a few seconds. Your job is to write the files described below. Never ask the user to copy or paste anything into the app.
 
-Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
+Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "list the main results of <paper>", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
 
 **Answer in the chat first, then update the files.** The user is waiting for you, so whenever they ask something in this chat, read what you need and then write your full answer as a chat message *before* you write or edit any file. Only after that answer, save it to the library (the discussion file, a guide change, settings, …), and end with one short line saying what you saved. Do this for requests too: if the user asks you to change, add or rewrite something, first reply in the chat with the substance (the answer, the explanation, or exactly what you are about to change and why), then make the change. Never make the user wait through file edits before they see your answer. (Long batch jobs like adding a paper or writing a whole guide: say in one or two lines what you are about to do, then do it.)
 
@@ -3169,6 +3227,7 @@ papers/<slug>/             one folder per paper
   guide/<section-id>.md    one Markdown file per study-guide section
   discussion/<name>.md     the user's questions and your answers
   edits/<name>.md          the user's requests to revise parts of the study guide
+  results.json             the paper's main results (theorems), listed in the Proofs tab
   proofs/<id>.json         proof analyses: a proof split into logical steps, shown as a graph
 .watch/                    watcher.py (waits for questions on a paper) and locks/<slug>.json (who watches each paper; do not edit)
 \`\`\`
@@ -3181,7 +3240,7 @@ The app displays \`paper.tex\` if it exists, otherwise the .tex files in \`sourc
 3. PDF-only paper (a PDF in \`inbox/\`, a link to a PDF, or step 2 found no real LaTeX): put the PDF at \`papers/<slug>/original.pdf\`, read all of it, and write \`papers/<slug>/paper.tex\` following the transcription spec below. The spec was written for a chat: here, write the complete LaTeX straight into \`paper.tex\` as one file, and ignore its instructions about code blocks and CONTINUE-NEEDED.
 4. Write \`paper.json\`.
 5. Delete the processed file from \`inbox/\`.
-6. Unless the user asked for less, continue with "Add the figures", "Build the symbol and term index", "Write TL;DRs" and then "Write the study guide" for the new paper.
+6. Unless the user asked for less, continue with "Add the figures", "Build the symbol and term index", "Write TL;DRs" and then "Write the study guide" for the new paper, and, if the paper states theorems, "List the main results".
 7. Finally, start watching the new paper (see "Watching a paper"), so questions the user saves on it are answered automatically.
 
 Transcription spec (PDF → paper.tex):
@@ -3295,6 +3354,20 @@ quote: <the text the user selected, or empty>
 A request is open while the text under "## Done" is empty. "Apply my guide edits" means: for every open request (in every paper, or the paper the user names), edit \`guide/<section>.md\` so that the part identified by \`quote\` (or, if empty, by \`heading\`; if both are empty, the whole section) follows the instruction. Change only what the request asks for; keep the rest of the file, the heading structure and the source-link rule. Then write one line under "## Done" saying what you changed. Leave everything above "## Done" unchanged.
 
 If the user asks in this chat to change part of the guide, just make the change directly; no request file is needed.`,'',
+'## List the main results → `papers/<slug>/results.json`','',
+`The app's **Proofs** tab opens on a list of the paper's main results; from there the user reads each one and asks for an analysis of its proof. Without this file the app lists every theorem it finds, with no description. Write:
+
+\`\`\`json
+{"results": [
+  {"target": "Theorem 1.2", "quote": "the statement's first words, copied from the LaTeX", "title": "a few words, e.g. Upper bound for adaptive queries", "also": ["Theorem 1.1"], "summary": "...", "formal": "..."}
+]}
+\`\`\`
+
+- Only the main results: the theorems that the paper is about (typically 1 to 6), in the paper's order, not every lemma. A proposition or corollary counts only if the paper presents it as a main result. When the introduction states a result informally and a later section restates it precisely, list it once, under the precise statement.
+- \`target\`: the name exactly as the paper numbers it. \`quote\`: copied verbatim from the LaTeX of the precise statement (the app finds the statement with it), without \`\\label\`. \`also\`: the result's other names, e.g. \`["Theorem 1.1"]\` for its informal version in the introduction (omit it if there is none).
+- \`summary\`: one to three plain-word sentences (about 60 words at most): what the result says and why it matters, e.g. what it improves on. Define any symbol it uses.
+- \`formal\`: the precise statement in the paper's notation, split into its ingredients as a short bulleted list (setting, hypotheses, conclusion), each item one line with at most one formula and starting with a few plain words ("**Setting:** …", "**Then:** …"); never one long paragraph.
+- Write it with a short Python script (\`json.dump\`), escaping LaTeX backslashes, and check that it loads.`,'',
 '## Proof analyses → `papers/<slug>/proofs/<id>.json`','',
 `A proof analysis helps the user understand one proof. It splits the proof into logical steps and shows them in the app's **Proofs** tab as a graph (a DAG): ingredients (assumptions, definitions, known results, lemmas, intermediate claims) are boxes, and an arrow goes from each ingredient to the claim it is used for, down to the statement being proved. A box whose own proof has several steps can be opened (⊕) into its own graph. The user requests an analysis from the paper (🧩 next to a theorem or lemma), or asks in this chat ("analyze the proof of Theorem 3.1 in <paper>"); then create the file yourself.
 
@@ -3642,7 +3715,7 @@ async function openLibPaper(slug){
   state.restoring=false;
   placeSettings('guide');
   if(r.missing.length) $('#bannerWarn').textContent='Could not find included file(s): '+r.missing.join(', ');
-  state.paperSig={}; state.proofs=[]; state.pf={id:null,path:[],sel:null};
+  state.paperSig={}; state.proofs=[]; state.results=null; state.pf={id:null,path:[],sel:null};
   state.restoring=true; await refreshPaper(true); state.restoring=false;
   if(!restorePaperUi(slug)) uiSave();
   startPoll(()=>refreshPaper(false),2500);
@@ -3656,7 +3729,7 @@ async function refreshPaper(force){
   for(const f of await walk(root,'papers/'+slug)){ const file=await f.h.getFile(); info[f.path.slice(base.length)]=file; }
   const sigOf=pred=>Object.keys(info).filter(pred).sort().map(n=>n+':'+info[n].lastModified+':'+info[n].size).join('|');
   const sig={src:sigOf(n=>n==='paper.tex'||/^source\/.*\.(tex|ltx)$/i.test(n)), sym:sigOf(n=>n==='symbols.json'),
-    guide:sigOf(n=>/^guide\/[^/]+\.md$/.test(n)), disc:sigOf(n=>/^discussion\/[^/]+\.md$/.test(n)), edits:sigOf(n=>/^edits\/[^/]+\.md$/.test(n)), proofs:sigOf(n=>/^proofs\/[^/]+\.json$/.test(n)), pdf:sigOf(n=>n==='original.pdf'), tldr:sigOf(n=>n==='tldr.json'),
+    guide:sigOf(n=>/^guide\/[^/]+\.md$/.test(n)), disc:sigOf(n=>/^discussion\/[^/]+\.md$/.test(n)), edits:sigOf(n=>/^edits\/[^/]+\.md$/.test(n)), proofs:sigOf(n=>/^proofs\/[^/]+\.json$/.test(n)), results:sigOf(n=>n==='results.json'), pdf:sigOf(n=>n==='original.pdf'), tldr:sigOf(n=>n==='tldr.json'),
     fig:sigOf(n=>/^figures\//.test(n) || /^source\/.*\.(png|jpe?g|gif|svg|webp)$/i.test(n))};
   const old=state.paperSig||{};
   if(!force && sig.src!==old.src){
@@ -3705,6 +3778,11 @@ async function refreshPaper(force){
     state.proofs=P; placeProofLinks();
     if(state.view==='proof') renderProofView();
   }else if(watchChanged && state.view==='proof') renderProofView();
+  if(force || sig.results!==old.results){
+    state.results=null;
+    if(info['results.json']){ try{ state.results=JSON.parse(await info['results.json'].text()); }catch(e){ $('#bannerWarn').textContent='results.json could not be read: '+e.message+' — ask Claude to fix it.'; } }
+    if(state.view==='proof') renderProofView();
+  }
   $('#tabProof').classList.remove('hidden');
   state.paperSig=sig;
   if(guideChanged){ placePaperDiscLinks(); if(state.sel>=0) renderPanel(true); }

@@ -81,6 +81,7 @@ remembers its own place, and every tab updates by itself when Claude writes some
 | `write the "Main Contributions" section for <paper>` | One section |
 | `answer my open questions` | Answers the questions you saved in the app |
 | `apply my guide edits` | Makes the revisions you requested in the app |
+| `list the main results of <paper>` | The paper's main theorems, listed in the Proofs tab |
 | `analyze the proof of <theorem> in <paper>` | A proof analysis: the proof as a graph of logical steps (Proofs tab) |
 | `apply my proof-analysis requests` | Makes the changes you requested to proof analyses |
 | `watch <paper>` | From now on, answers that paper's questions and revisions automatically |
@@ -109,11 +110,13 @@ slow, start a new session; everything lives in the files, so nothing is lost.
   (▸ next to its heading; "Expand all / Collapse all" at the top). Above each paragraph is a
   one-sentence **TL;DR** in a small tinted box; the paper's own text is unchanged. Turn them on/off
   with the "TL;DRs" checkbox at the top of the paper.
-- **Proofs**: proof analyses. Next to each theorem or lemma in the paper, **🧩 Analyze the proof**
-  (shown when you point at it) asks Claude to split its proof into logical steps. The Proofs tab
+- **Proofs**: opens on the paper's **main results**, each with a short description and its formal
+  statement; click one and **🧩 Analyze the proof**. The same button sits next to each theorem or lemma
+  in the paper (shown when you point at it). It asks Claude to split its proof into logical steps. The Proofs tab
   draws them as a graph: assumptions, definitions, known results and lemmas at the top, arrows to
   the claims they are used for, the theorem at the bottom. Each box has the step in plain words;
-  click it for the formal statement, what it is built from and how it follows. **⊕** opens the
+  click it for an explanation, the formal statement, what it is built from and how it follows; an
+  algorithm is shown line by line. **⊕** opens the
   proof of a step as its own graph. A prose overview above each graph tells how the steps combine.
   "Ask Claude to change this step / analysis" saves a change request (answered automatically when
   the paper is watched).
@@ -164,6 +167,7 @@ papers/<paper>/   one folder per paper:
   guide/*.md        study-guide sections
   discussion/*.md   your questions and Claude's answers
   edits/*.md        your requests to revise parts of the guide
+  results.json      the main results, listed in the Proofs tab
   proofs/*.json     proof analyses (a proof as a graph of steps)
 ```
 

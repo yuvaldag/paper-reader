@@ -4,7 +4,7 @@
 
 This folder is a paper-reading library. The user reads papers in the app (`index.html`, opened in Chrome or Edge), which watches this folder and shows whatever you write here within a few seconds. Your job is to write the files described below. Never ask the user to copy or paste anything into the app.
 
-Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
+Typical requests: "add arXiv 2401.01234", "add the PDF in inbox", "build the symbol index for <paper>" (symbols and technical terms), "add terms for <paper>", "write the study guide for <paper>", "write the <section> section for <paper>", "write TL;DRs for <paper>", "add the figures for <paper>", "answer my open questions", "apply my guide edits", "list the main results of <paper>", "analyze the proof of <theorem> in <paper>", "apply my proof-analysis requests", "watch <paper>", "stop watching". A paper may be named by its slug, its title, or loosely ("the attention paper"); if that is ambiguous, ask. When you finish, tell the user briefly which files you wrote.
 
 **Answer in the chat first, then update the files.** The user is waiting for you, so whenever they ask something in this chat, read what you need and then write your full answer as a chat message *before* you write or edit any file. Only after that answer, save it to the library (the discussion file, a guide change, settings, …), and end with one short line saying what you saved. Do this for requests too: if the user asks you to change, add or rewrite something, first reply in the chat with the substance (the answer, the explanation, or exactly what you are about to change and why), then make the change. Never make the user wait through file edits before they see your answer. (Long batch jobs like adding a paper or writing a whole guide: say in one or two lines what you are about to do, then do it.)
 
@@ -47,6 +47,7 @@ papers/<slug>/             one folder per paper
   guide/<section-id>.md    one Markdown file per study-guide section
   discussion/<name>.md     the user's questions and your answers
   edits/<name>.md          the user's requests to revise parts of the study guide
+  results.json             the paper's main results (theorems), listed in the Proofs tab
   proofs/<id>.json         proof analyses: a proof split into logical steps, shown as a graph
 .watch/                    watcher.py (waits for questions on a paper) and locks/<slug>.json (who watches each paper; do not edit)
 ```
@@ -61,7 +62,7 @@ The app displays `paper.tex` if it exists, otherwise the .tex files in `source/`
 3. PDF-only paper (a PDF in `inbox/`, a link to a PDF, or step 2 found no real LaTeX): put the PDF at `papers/<slug>/original.pdf`, read all of it, and write `papers/<slug>/paper.tex` following the transcription spec below. The spec was written for a chat: here, write the complete LaTeX straight into `paper.tex` as one file, and ignore its instructions about code blocks and CONTINUE-NEEDED.
 4. Write `paper.json`.
 5. Delete the processed file from `inbox/`.
-6. Unless the user asked for less, continue with "Add the figures", "Build the symbol and term index", "Write TL;DRs" and then "Write the study guide" for the new paper.
+6. Unless the user asked for less, continue with "Add the figures", "Build the symbol and term index", "Write TL;DRs" and then "Write the study guide" for the new paper, and, if the paper states theorems, "List the main results".
 7. Finally, start watching the new paper (see "Watching a paper"), so questions the user saves on it are answered automatically.
 
 Transcription spec (PDF → paper.tex):
@@ -297,6 +298,22 @@ quote: <the text the user selected, or empty>
 A request is open while the text under "## Done" is empty. "Apply my guide edits" means: for every open request (in every paper, or the paper the user names), edit `guide/<section>.md` so that the part identified by `quote` (or, if empty, by `heading`; if both are empty, the whole section) follows the instruction. Change only what the request asks for; keep the rest of the file, the heading structure and the source-link rule. Then write one line under "## Done" saying what you changed. Leave everything above "## Done" unchanged.
 
 If the user asks in this chat to change part of the guide, just make the change directly; no request file is needed.
+
+## List the main results → `papers/<slug>/results.json`
+
+The app's **Proofs** tab opens on a list of the paper's main results; from there the user reads each one and asks for an analysis of its proof. Without this file the app lists every theorem it finds, with no description. Write:
+
+```json
+{"results": [
+  {"target": "Theorem 1.2", "quote": "the statement's first words, copied from the LaTeX", "title": "a few words, e.g. Upper bound for adaptive queries", "also": ["Theorem 1.1"], "summary": "...", "formal": "..."}
+]}
+```
+
+- Only the main results: the theorems that the paper is about (typically 1 to 6), in the paper's order, not every lemma. A proposition or corollary counts only if the paper presents it as a main result. When the introduction states a result informally and a later section restates it precisely, list it once, under the precise statement.
+- `target`: the name exactly as the paper numbers it. `quote`: copied verbatim from the LaTeX of the precise statement (the app finds the statement with it), without `\label`. `also`: the result's other names, e.g. `["Theorem 1.1"]` for its informal version in the introduction (omit it if there is none).
+- `summary`: one to three plain-word sentences (about 60 words at most): what the result says and why it matters, e.g. what it improves on. Define any symbol it uses.
+- `formal`: the precise statement in the paper's notation, split into its ingredients as a short bulleted list (setting, hypotheses, conclusion), each item one line with at most one formula and starting with a few plain words ("**Setting:** …", "**Then:** …"); never one long paragraph.
+- Write it with a short Python script (`json.dump`), escaping LaTeX backslashes, and check that it loads.
 
 ## Proof analyses → `papers/<slug>/proofs/<id>.json`
 
