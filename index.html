@@ -79,6 +79,8 @@ textarea{width:100%;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;b
 #paper .tldr .katex{font-size:1.02em}
 #paper .tltog{cursor:pointer}
 #paper .tlmiss{margin-left:4px}
+.appnew{display:inline-flex;align-items:center;gap:8px;font:600 13px system-ui,sans-serif;color:var(--accent);background:var(--hover);border:1px solid var(--accent);border-radius:999px;padding:2px 4px 2px 12px;white-space:nowrap}
+.appnew.hidden{display:none}
 .watchstat{font:600 12px system-ui,sans-serif;white-space:nowrap}
 .watchstat.on{color:#2e9e5b}
 .watchstat.off{color:var(--muted)}
@@ -349,6 +351,7 @@ label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:v
 <body>
 <header class="top">
   <span class="brand">∑ Paper Symbol Reader</span>
+  <span id="appNew" class="appnew hidden" title="index.html in the library folder has changed since this page was loaded">✨ New version of the app <button class="btn primary small" id="appReload">Reload</button><button class="linkbtn" id="appLater" title="Hide until the app changes again">✕</button></span>
   <button class="btn hidden" id="bLib">← Library</button>
   <span id="watchStat" class="watchstat hidden"></span>
   <span class="tabs hidden" id="tabs"><button id="tabPaper" class="act">Paper</button><button id="tabGuide">Study guide</button><button id="tabProof" class="hidden">Proofs</button><button id="tabPdf" class="hidden">PDF</button></span>
@@ -3523,11 +3526,27 @@ function startPoll(fn,ms){
   pollT=setInterval(async()=>{
     if(document.hidden || state.polling) return;
     state.polling=true;
-    try{ await checkSettingsFile(); await fn(); showSync('Live: watching the folder'); }
+    try{ await checkSettingsFile(); await checkAppFile(); await fn(); showSync('Live: watching the folder'); }
     catch(e){ showSync('Lost access to the folder ('+e.message+'). Reload the page and reopen the library.',true); }
     state.polling=false;
   },ms);
 }
+/* ---- has the app itself (index.html in the library folder) changed since this page was loaded? ---- */
+async function checkAppFile(){
+  if(!state.root) return;
+  let f; try{ f=await (await state.root.getFileHandle('index.html')).getFile(); }catch(e){ return; }
+  const A=state.app||(state.app={});
+  if(A.mod===f.lastModified && A.size===f.size) return;
+  const text=await f.text();
+  if(A.text===undefined){   // first look: is the file newer than the page we are running?
+    const loaded=Date.parse(document.lastModified);
+    A.newer= location.protocol==='file:' && isFinite(loaded) && f.lastModified>loaded+2000;
+  }else if(text!==A.text) A.newer=true;
+  A.mod=f.lastModified; A.size=f.size; A.text=text;
+  if(A.newer && A.hidden!==A.mod) $('#appNew').classList.remove('hidden');
+}
+$('#appReload').onclick=()=>{ try{ uiSave(); }catch(e){} location.reload(); };
+$('#appLater').onclick=()=>{ const A=state.app||{}; A.hidden=A.mod; $('#appNew').classList.add('hidden'); };
 function placeSettings(where){
   const box=$('#settingsBox');
   if(where==='lib'){ $('#libSettingsSlot').appendChild(box); box.open=false; }
